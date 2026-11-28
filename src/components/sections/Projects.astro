@@ -14,12 +14,47 @@ import { ownProjects } from '../../data/projects';
       </div>
       <ul class="grid">
         {ownProjects.map((p) => (
-          <li class="card">
-            {p.image && <img src={p.image} alt="" loading="lazy" />}
+          <li class="card project">
+            {p.image && (
+              <a class="showcase" href={p.url} target="_blank" rel="noopener" aria-label={`Ver ${p.name} en vivo`}>
+                <div class="browser" aria-hidden="true">
+                  <div class="browser-bar">
+                    <span></span><span></span><span></span>
+                    <i>roofs-beta.vercel.app</i>
+                  </div>
+                  <img src={p.image} alt="" loading="lazy" width="1440" height="900" />
+                </div>
+                {p.mobileImage && (
+                  <div class="phone" aria-hidden="true">
+                    <img src={p.mobileImage} alt="" loading="lazy" width="390" height="844" />
+                  </div>
+                )}
+              </a>
+            )}
             <div class="b">
-              <span class="mono">Proyecto propio</span>
-              <h3>{p.url ? <a href={p.url} target="_blank" rel="noopener">{p.name}</a> : p.name}</h3>
+              <div class="meta">
+                <span class="mono">Proyecto propio</span>
+                {p.technologies && <span class="mono tech">{p.technologies.join(' / ')}</span>}
+              </div>
+              <h3>
+                {p.url ? (
+                  <a href={p.url} target="_blank" rel="noopener">
+                    {p.name}
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M5 11 11 5M6 5h5v5" />
+                    </svg>
+                  </a>
+                ) : p.name}
+              </h3>
               <p>{p.description}</p>
+              {p.url && (
+                <a class="visit" href={p.url} target="_blank" rel="noopener">
+                  Ver sitio en vivo
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M5 11 11 5M6 5h5v5" />
+                  </svg>
+                </a>
+              )}
             </div>
           </li>
         ))}
@@ -29,11 +64,40 @@ import { ownProjects } from '../../data/projects';
 )}
 
 <style>
-  .grid { list-style: none; margin: 0 0 0 132px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-  .card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-  .b { padding: 12px 14px 14px; display: grid; gap: 4px; }
-  h3 { margin: 0; font-size: 14px; }
-  p { margin: 0; font-size: 12px; color: var(--color-muted); }
+  .grid { list-style: none; margin: 0 0 0 132px; padding: 0; display: grid; gap: 12px; }
+  .project { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .65fr); overflow: hidden; }
+  .showcase { position: relative; min-width: 0; padding: clamp(16px, 2.4vw, 30px) clamp(34px, 5vw, 72px) clamp(16px, 2.4vw, 30px) clamp(16px, 2.4vw, 30px); background: #11161b; overflow: hidden; isolation: isolate; }
+  .showcase::before { content: ''; position: absolute; inset: auto -12% -55% 34%; height: 85%; background: var(--color-blue); opacity: .13; filter: blur(70px); z-index: -1; }
+  .browser { overflow: hidden; border-radius: 5px; background: #f4f3f0; box-shadow: 0 18px 48px rgba(0, 0, 0, .32); transition: transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .45s; }
+  .showcase:hover .browser { transform: translateY(-3px); box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
+  .browser-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 9px; background: #e7e8e9; border-bottom: 1px solid #d2d4d6; }
+  .browser-bar span { width: 5px; height: 5px; border-radius: 50%; background: #9ba1a7; }
+  .browser-bar i { min-width: 0; margin-left: 7px; color: #727980; font-family: var(--font-mono); font-size: 7px; font-style: normal; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .browser img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .phone { position: absolute; right: clamp(9px, 1.6vw, 22px); bottom: clamp(9px, 1.6vw, 22px); width: clamp(72px, 14%, 112px); padding: 3px; border: 1px solid rgba(255, 255, 255, .32); border-radius: 9px; background: #11161b; box-shadow: 0 15px 34px rgba(0, 0, 0, .45); transition: transform .45s cubic-bezier(.2,.75,.25,1); }
+  .showcase:hover .phone { transform: translate(-2px, -4px); }
+  .phone img { display: block; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 6px; }
+  .b { align-content: end; padding: clamp(22px, 3vw, 38px); display: grid; gap: 12px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
+  .tech { color: var(--color-blue-ink); }
+  h3 { margin: 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.12; letter-spacing: -.02em; }
+  h3 a { display: inline-flex; align-items: center; gap: 8px; }
+  h3 svg, .visit svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+  h3 a:hover svg, .visit:hover svg { transform: translate(2px, -2px); }
+  p { margin: 0; max-width: 42ch; font-size: 13px; color: var(--color-muted); }
+  .visit { justify-self: start; display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--color-blue-ink); font-size: 12px; font-weight: 700; }
   @media (max-width: 1100px) { .grid { margin-left: 0; } }
-  @media (max-width: 767px) { .grid { grid-template-columns: 1fr; } }
+  @media (max-width: 820px) {
+    .project { grid-template-columns: 1fr; }
+    .b { align-content: start; }
+  }
+  @media (max-width: 520px) {
+    .showcase { padding: 12px 28px 12px 12px; }
+    .browser-bar { height: 19px; }
+    .phone { right: 7px; bottom: 7px; width: 64px; }
+    .b { padding: 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .browser, .phone { transition: none; }
+  }
 </style>
