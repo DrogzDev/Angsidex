@@ -56,15 +56,17 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
     canvas.style.visibility = si ? '' : 'hidden';
     relevo();
   };
-  /** Solo en escritorio el marco HTML y sus textos esperan ocultos al cristal. */
+  /** El marco HTML y sus textos esperan ocultos al cristal: siempre hay un solo cuadro a la vista. */
   const relevo = () => {
-    const espera = enVuelo && !movil.matches;
-    raiz.classList.toggle('en-vuelo', espera);
-    if (!espera) textos.forEach((e) => e.style.removeProperty('opacity'));
+    // En el teléfono el cristal despega con el proyecto que se estaba viendo; en escritorio, siempre con el primero
+    const img = proyectos.querySelector<HTMLImageElement>(movil.matches ? '.activo .marco img' : '.marco img');
+    if (enVuelo && img) escena?.llevar(img);
+    raiz.classList.toggle('en-vuelo', enVuelo);
+    if (!enVuelo || movil.matches) textos.forEach((e) => e.style.removeProperty('opacity'));
   };
 
   const s = await crearEscena({
-    canvas, hueco, marco, captura: mundo.dataset.captura!, aterriza: () => !movil.matches,
+    canvas, hueco, marco, captura: mundo.dataset.captura!, base: () => (movil.matches ? tramo!.getBoundingClientRect().bottom : null),
     alPintar(p) {
       const ve = suave(p, 0.32, 0.4) * (1 - suave(p, 0.44, 0.51));
       rotulo.style.opacity = ve.toFixed(3);
@@ -74,10 +76,9 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
       const [d, h] = innerWidth < innerHeight * 0.9 ? [0.2, 0.29] : [0.05, 0.15];
       const o = movil.matches ? '' : (1 - suave(p, d, h)).toFixed(3);
       secundarios.forEach((e) => { e.style.opacity = o; });
-      canvas.style.opacity = movil.matches ? (1 - suave(p, 0.78, 0.96)).toFixed(3) : '';
       if (enVuelo && !movil.matches) { const o = suave(p, 0.87, 0.97).toFixed(3); textos.forEach((e) => { e.style.opacity = o; }); }
-      // Relevo: el cristal ya está exactamente sobre el marco (o disuelto, en el teléfono), así que se muestra el HTML y se deja de dibujar
-      if (p === 1 && bruto === 1) { volar(false); s.pausar(true); }
+      // Relevo: el cristal ya está exactamente sobre el marco, así que se muestra el HTML y se deja de dibujar
+      if (bruto === 1 && p >= (movil.matches ? 0.99 : 1)) { volar(false); s.pausar(true); }
     },
     alRendirse() {
       if (scrollY > 40) return; // a mitad del recorrido no se cambia la altura de la página
@@ -89,10 +90,11 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   });
   escena = s;
 
-  // En móvil empieza cuando el escenario está por fijarse y termina con Proyectos a media pantalla.
+  const menu = () => parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64;
+  // En móvil empieza cuando el escenario está por fijarse y termina cuando se suelta: desde ahí el canvas y Proyectos suben juntos.
   const inicio = () => (movil.matches ? Math.max(tramo!.getBoundingClientRect().top + scrollY - 64 - innerHeight * 0.25, 0) : 0);
   // En escritorio aterriza un poco antes del menú: subir unos píxeles para usar las flechas no reactiva el cristal
-  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (movil.matches ? 0.4 : 0.15);
+  const fin = () => (movil.matches ? tramo!.getBoundingClientRect().bottom + scrollY - capa!.offsetHeight - menu() : proyectos.getBoundingClientRect().top + scrollY - menu() - innerHeight * 0.15);
   const mover = (g: ScrollTrigger) => {
     // Los últimos 2 px cuentan como llegada: el scroll del navegador no siempre cae en el píxel exacto
     bruto = g.end - scrollY <= 2 ? 1 : g.progress;
@@ -105,6 +107,11 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   s.saltar(bruto);
   if (bruto === 1) { canvas.style.visibility = 'hidden'; }
   raiz.classList.add('escena-lista');
+  // Al cambiar de proyecto se prepara su captura, cuando el barrido ya terminó
+  proyectos.addEventListener('proyecto', () => setTimeout(() => {
+    const img = proyectos.querySelector<HTMLImageElement>('.activo .marco img');
+    if (movil.matches && !enVuelo && !vencida && img) s.precargar(img);
+  }, 700));
   if (vencida) return;
 
   if (matchMedia('(hover: hover)').matches) {

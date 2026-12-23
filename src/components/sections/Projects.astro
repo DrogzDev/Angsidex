@@ -215,6 +215,12 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     .proyectos { padding-block: 24px 36px; }
     figure { order: -1; }
     .desc, .problema { max-width: 36rem; }
+    /* Con el cristal en camino solo se ve el cristal; al posarse aparece lo demás */
+    .cabeza, figcaption { transition: opacity .3s; }
+    :global(html.en-vuelo) .vitrina, :global(html.en-vuelo) .cabeza { pointer-events: none; }
+    :global(html.en-vuelo) .cabeza, :global(html.en-vuelo) figcaption, :global(html.en-vuelo) .many .activo .texto { opacity: 0; transition-delay: 0s; }
+    :global(html.en-vuelo) .proyecto.activo figure { opacity: 1; }
+    :global(html.en-vuelo) .marco { opacity: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     :global(html.js) .many figure, :global(html.js) .many .texto, :global(html.js) .many > .proyecto { transition: none; }
@@ -232,6 +238,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     const cuenta = seccion.querySelector<HTMLElement>('.cuenta')!;
     const actual = seccion.querySelector<HTMLElement>('[data-actual]')!;
     const boton = seccion.querySelector<HTMLButtonElement>('[data-pausa]')!;
+    const ancho = matchMedia('(min-width: 1024px)');
     let i = 0;
 
     /** `sentido` decide por qué lado entra: del último al primero también se avanza hacia adelante. */
@@ -254,6 +261,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
       fichas.forEach((f, k) => { f.inert = k !== i; });
       actual.textContent = String(i + 1).padStart(2, '0');
       precargar();
+      seccion.dispatchEvent(new Event('proyecto'));
     };
     // La siguiente captura queda lista antes de pedirla
     const precargar = () => fichas[(i + 1) % fichas.length].querySelector('img')?.setAttribute('loading', 'eager');
@@ -293,18 +301,17 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     document.addEventListener('visibilitychange', programar);
     new IntersectionObserver(([v]) => { visible = v.isIntersecting; raiz.classList.toggle('en-proyectos', visible); programar(); }, { threshold: 0.35 }).observe(lista);
 
-    // El cristal 3D siempre lleva la captura del primer proyecto (src/scripts/mundo.ts)
+    // En escritorio el cristal 3D lleva la captura del primer proyecto; en el teléfono, la del que se esté viendo (src/scripts/mundo.ts)
     let volando = raiz.classList.contains('en-vuelo');
     new MutationObserver(() => {
       const v = raiz.classList.contains('en-vuelo');
       if (v === volando) return;
       volando = v;
-      if (v) ir(0, -1, true);
+      if (v && ancho.matches) ir(0, -1, true);
       programar();
     }).observe(raiz, { attributeFilter: ['class'] });
 
     // --- Escena fija: solo en escritorio y si todo cabe en la pantalla. En el teléfono es una sección normal ---
-    const ancho = matchMedia('(min-width: 1024px)');
     const sonda = seccion.querySelector<HTMLElement>('[data-sonda]')!;
     const escenario = seccion.querySelector<HTMLElement>('[data-escenario]')!;
     const medir = () => {

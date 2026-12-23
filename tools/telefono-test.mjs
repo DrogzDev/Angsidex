@@ -17,7 +17,7 @@ const probar = async ([width, height]) => {
   console.log(L, await p.evaluate(() => document.documentElement.className), Math.round(ph));
   await p.evaluate((y) => scrollTo(0, y), py - 63);
   await p.waitForFunction(() => !document.documentElement.classList.contains('en-vuelo'), null, { timeout: 8000 }).catch(() => {});
-  // La «A» forma parte de la página: antes de fijarse se mueve lo mismo que ella, y Proyectos siempre la tapa
+  // La «A» forma parte de la página: antes de fijarse se mueve lo mismo que ella, y se posa en el marco de Proyectos
   const cap = () => p.evaluate(() => { const r = document.querySelector('.capa').getBoundingClientRect(); return { y: scrollY, top: r.top, hero: document.querySelector('.facts').getBoundingClientRect().bottom, dentro: !!document.querySelector('.capa').closest('[data-tramo]') }; });
   await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
   const c0 = await cap();
@@ -25,8 +25,31 @@ const probar = async ([width, height]) => {
   const c1 = await cap(); // sin esperar: lo mueve el navegador, no un cálculo posterior
   ok(`${L}: la «A» sube con la página`, c0.dentro && Math.abs(c0.top - c1.top - 120) < 1.5, JSON.stringify([c0, c1]));
   ok(`${L}: la «A» no pisa el texto de la portada`, c0.top >= c0.hero - 1, `${c0.hero}/${c0.top}`);
-  const tapa = await p.evaluate((y) => { scrollTo(0, y); const s = document.querySelector('#proyectos'); const r = s.getBoundingClientRect(); const x = document.querySelector('.capa').getBoundingClientRect(); return { fondo: getComputedStyle(s).backgroundColor, encima: r.top <= x.bottom && r.bottom >= x.bottom - 1 }; }, py - height * 0.4);
-  ok(`${L}: Proyectos tapa al cristal aunque se llegue de golpe`, tapa.fondo === 'rgb(241, 241, 241)' && tapa.encima, JSON.stringify(tapa));
+  // Un solo cuadro: mientras el cristal está a la vista el marco HTML está oculto, y al revés
+  const cuadros = () => p.evaluate(() => { const l = getComputedStyle(document.querySelector('[data-lienzo]')), m = getComputedStyle(document.querySelector('.activo .marco')); const t = [...document.querySelectorAll('#proyectos .cabeza, #proyectos .activo .texto')].map((e) => +getComputedStyle(e).opacity); return { cristal: l.visibility === 'visible', marco: +m.opacity > 0, textos: Math.max(...t), y: scrollY }; });
+  const fin = await p.evaluate(() => { const c = document.querySelector('.capa'); return document.querySelector('[data-tramo]').getBoundingClientRect().bottom + scrollY - c.offsetHeight - 64; });
+  const malos = [];
+  const mirar = async (y, espera) => { await p.evaluate((v) => scrollTo(0, v), y); await p.waitForTimeout(espera); const q = await cuadros(); if (q.cristal === q.marco) malos.push(q); return q; };
+  for (let k = 0; k <= 10; k++) await mirar(fin - height * (1 - k / 10), 90);
+  for (let k = 0; k < 8; k++) await mirar(fin + 10 + k * 20, 60);
+  await mirar(fin - height, 400); // subida de golpe
+  for (let k = 0; k < 12; k++) await mirar(fin + 40, 40); // y llegada de golpe
+  ok(`${L}: nunca hay dos cuadros ni ninguno`, malos.length === 0, JSON.stringify(malos));
+  // El cristal posado coincide con el marco: se compara la misma pantalla justo antes y después del relevo
+  await mirar(fin - 4, 1500);
+  if (dir) await p.screenshot({ path: `${dir}/r-${L}-antes.png` });
+  const antes = await cuadros();
+  await mirar(fin + 1, 1200);
+  if (dir) await p.screenshot({ path: `${dir}/r-${L}-despues.png` });
+  const luego = await cuadros();
+  ok(`${L}: el cristal entrega al marco al posarse`, antes.cristal && antes.textos === 0 && luego.marco && luego.textos === 1, JSON.stringify([antes, luego]));
+  // Al volver a subir despega con el proyecto que se veía
+  await p.evaluate(() => document.querySelector('[data-next]').click());
+  await p.waitForTimeout(900);
+  const n = await p.evaluate(() => document.querySelector('[data-actual]').textContent);
+  await mirar(fin - 4, 700);
+  if (dir) await p.screenshot({ path: `${dir}/r-${L}-vuelta.png` });
+  ok(`${L}: al subir no cambia de proyecto`, n === await p.evaluate(() => document.querySelector('[data-actual]').textContent), n);
   // Gesto real con el dedo por toda la sección, bajando y subiendo: ni cambia de proyecto ni salta
   const cdp = await c.newCDPSession(p);
   await p.evaluate((y) => scrollTo(0, y), py - height);
@@ -53,7 +76,7 @@ const probar = async ([width, height]) => {
   await dedo(-(height + ph));
   const g = await p.evaluate(() => { const m = window.__m; const y = m.y; let atras = 0; for (let i = 1; i < y.length; i++) if (y[i] < y[i - 1] - 1) atras++; const r = { n: [...m.n], alto: m.alto.size, sec: m.sec.size, atras, vuelo: m.vuelo, avance: Math.round(y.at(-1) - y[0]) }; m.y = [y.at(-1)]; return r; });
   ok(`${L}: al bajar con el dedo no cambia de proyecto`, g.n.length === 1, g.n.join());
-  ok(`${L}: al bajar no hay saltos`, g.atras === 0 && g.alto === 1 && g.sec === 1 && !g.vuelo && g.avance > height, JSON.stringify(g));
+  ok(`${L}: al bajar no hay saltos`, g.atras === 0 && g.alto === 1 && g.sec === 1 && g.avance > height, JSON.stringify(g));
   await dedo(height + ph);
   const h = await p.evaluate(() => { const m = window.__m; m.sigue = false; const y = m.y; let salto = 0; const donde = []; for (let i = 1; i < y.length; i++) if (y[i] > y[i - 1] + 1) { salto++; donde.push([i, Math.round(y[i - 1]), Math.round(y[i]), y.length]); } return { n: [...m.n], salto, donde, alto: m.alto.size }; });
   ok(`${L}: al subir tampoco`, h.n.length === 1 && h.salto === 0 && h.alto === 1, JSON.stringify(h));

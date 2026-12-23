@@ -752,12 +752,11 @@ async function worldChecks(b) {
     const ir = async (y) => { await page.evaluate((t) => scrollTo({ top: t, behavior: 'instant' }), y); await settle(page, 1600); };
     const est = () => page.evaluate(async () => {
       const d = window.__draws; await new Promise((r) => setTimeout(r, 500));
-      return { dibuja: window.__draws > d, vuelo: document.documentElement.classList.contains('en-vuelo'), fig: getComputedStyle(document.querySelector('.activo figure')).opacity };
+      return { dibuja: window.__draws > d, vuelo: document.documentElement.classList.contains('en-vuelo'), fig: String(getComputedStyle(document.querySelector('.activo figure')).opacity * getComputedStyle(document.querySelector('.activo .marco')).opacity) };
     });
     await ir(fin * 0.6);
     let e = await est();
-    const mov = n === '390'; // en el teléfono el cristal se disuelve y la ficha nunca se oculta
-    ok(`${L}: a mitad de camino el cristal se dibuja${mov ? '' : ' y la ficha espera'}`, e.dibuja && (mov ? !e.vuelo && e.fig === '1' : e.vuelo && e.fig === '0'), JSON.stringify(e));
+    ok(`${L}: a mitad de camino el cristal se dibuja y la ficha espera`, e.dibuja && e.vuelo && e.fig === '0', JSON.stringify(e));
     await ir(Math.ceil(fin));
     e = await est();
     ok(`${L}: al llegar queda el HTML y el render se detiene`, !e.vuelo && e.fig === '1' && !e.dibuja, JSON.stringify(e));

@@ -21,24 +21,43 @@ interface Opciones {
   /** Marco HTML del primer proyecto, donde aterriza el cristal. */
   marco: HTMLElement;
   captura: string;
-  /** false: el canvas viaja con la página y todo se encuadra dentro de él, sin mirar el resto (teléfono y tableta). */
-  aterriza: () => boolean;
+  /**
+   * Teléfono y tableta: borde inferior (en la ventana) del tramo donde el canvas deja de estar fijo y sigue con la página.
+   * El destino del cristal se mide desde ahí, así que no cambia con el scroll. null en escritorio: el canvas está fijo y sigue al marco.
+   */
+  base: () => number | null;
   /** Se llama en cada cuadro con el progreso suavizado. */
   alPintar: (p: number) => void;
   /** El dispositivo no da la talla ni con la resolución mínima. */
   alRendirse: () => void;
 }
 
-export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alPintar, alRendirse }: Opciones) {
+export async function crearEscena({ canvas, hueco, marco, captura, base, alPintar, alRendirse }: Opciones) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NoToneMapping;
   const [gltf, foto] = await Promise.all([
     new GLTFLoader().loadAsync('/media/modelo/logo.glb'),
     new THREE.TextureLoader().loadAsync(captura),
   ]);
-  foto.flipY = false; // las UV del GLB van de arriba hacia abajo
-  foto.colorSpace = THREE.SRGBColorSpace;
-  foto.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const preparar = <T extends THREE.Texture>(x: T) => {
+    x.flipY = false; // las UV del GLB van de arriba hacia abajo
+    x.colorSpace = THREE.SRGBColorSpace;
+    x.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+    return x;
+  };
+  preparar(foto);
+  const fotos = new Map<string, THREE.Texture>([[new URL(captura, location.href).href, foto]]);
+  /** La captura de otro proyecto, a partir de la imagen que la página ya descargó. */
+  const fotoDe = (img: HTMLImageElement) => {
+    let x = fotos.get(img.src);
+    if (!x && img.complete && img.naturalWidth) {
+      x = preparar(new THREE.Texture(img));
+      x.needsUpdate = true;
+      renderer.initTexture(x);
+      fotos.set(img.src, x);
+    }
+    return x;
+  };
 
   const escena = new THREE.Scene();
   escena.environment = entorno(renderer);
@@ -133,7 +152,8 @@ export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alP
 
   function pintar(dt: number) {
     t += dt;
-    p = damp(p, objetivo, 8, dt);
+    const suelo = base();
+    p = damp(p, objetivo, suelo === null ? 8 : 12, dt);
     if (Math.abs(p - objetivo) < 0.0004) p = objetivo;
     const vertical = W / H < 0.9;
 
@@ -143,7 +163,9 @@ export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alP
     const c = canvas.getBoundingClientRect();
     const a = hueco.getBoundingClientRect();
     const m = marco.getBoundingClientRect();
-    const sigue = aterriza();
+    const sigue = suelo === null;
+    /** Dónde está el canvas cuando el cristal se posa. */
+    const reposo = suelo === null ? c.top : suelo - H;
     let cx = a.left + a.width / 2 - c.left;
     let cy = a.top + a.height * 0.45 - c.top;
     let s = Math.min(a.width / 6.1, a.height / 5.7);
@@ -159,15 +181,9 @@ export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alP
     cx = mezclar(cx, W * 0.5, 0.44, 0.66);
     cy = mezclar(cy, H * 0.53, 0.44, 0.66);
     s = mezclar(s, Math.min((W * 0.9) / PANTALLA.w, (H * 0.66) / PANTALLA.h), 0.45, 0.7);
-    if (sigue) {
-      cx = mezclar(cx, m.left + m.width / 2 - c.left, 0.72, 0.94);
-      cy = mezclar(cy, m.top + m.height / 2 - c.top, 0.72, 0.94);
-      s = mezclar(s, m.width / PANTALLA.w, 0.72, 0.92);
-    } else {
-      // Se retira hacia arriba mientras se disuelve y Proyectos sube
-      cy = mezclar(cy, H * 0.42, 0.74, 1);
-      s = mezclar(s, s * 0.9, 0.74, 1);
-    }
+    cx = mezclar(cx, m.left + m.width / 2 - c.left, 0.72, 0.94);
+    cy = mezclar(cy, m.top + m.height / 2 - reposo, 0.72, 0.94);
+    s = mezclar(s, m.width / PANTALLA.w, 0.72, 0.92);
 
     // Reposo y cursor: se apagan al avanzar para no pelear con el scroll
     const libre = 1 - smoothstep(p, 0.03, 0.26);
@@ -263,6 +279,10 @@ export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alP
     ir(x: number) { objetivo = x; },
     /** Coloca la escena sin transición (carga a mitad de página). */
     saltar(x: number) { objetivo = p = x; if (x > 0.1) entrada = 0; },
+    /** Deja lista la captura de un proyecto antes de necesitarla. */
+    precargar(img: HTMLImageElement) { fotoDe(img); },
+    /** El cristal lleva esta captura; se dibuja ya, para relevar al marco HTML en el mismo cuadro. */
+    llevar(img: HTMLImageElement) { mat.uniforms.uCaptura.value = fotoDe(img) ?? foto; pintar(0); },
     pausar(si: boolean) { pausada = si; revisar(); },
     activa: () => activo !== 0,
     mover(x: number, y: number) { cursor.x = x; cursor.y = y; cursor.hay = true; },
@@ -277,7 +297,7 @@ export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alP
         (o.material as THREE.Material).dispose();
       });
       escena.environment?.dispose();
-      foto.dispose();
+      fotos.forEach((x) => x.dispose());
       renderer.dispose();
     },
   };
