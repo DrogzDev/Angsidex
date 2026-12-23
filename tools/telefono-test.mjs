@@ -17,6 +17,16 @@ const probar = async ([width, height]) => {
   console.log(L, await p.evaluate(() => document.documentElement.className), Math.round(ph));
   await p.evaluate((y) => scrollTo(0, y), py - 63);
   await p.waitForFunction(() => !document.documentElement.classList.contains('en-vuelo'), null, { timeout: 8000 }).catch(() => {});
+  // La «A» forma parte de la página: antes de fijarse se mueve lo mismo que ella, y Proyectos siempre la tapa
+  const cap = () => p.evaluate(() => { const r = document.querySelector('.capa').getBoundingClientRect(); return { y: scrollY, top: r.top, hero: document.querySelector('.facts').getBoundingClientRect().bottom, dentro: !!document.querySelector('.capa').closest('[data-tramo]') }; });
+  await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(200);
+  const c0 = await cap();
+  await p.evaluate(() => scrollTo(0, 120));
+  const c1 = await cap(); // sin esperar: lo mueve el navegador, no un cálculo posterior
+  ok(`${L}: la «A» sube con la página`, c0.dentro && Math.abs(c0.top - c1.top - 120) < 1.5, JSON.stringify([c0, c1]));
+  ok(`${L}: la «A» no pisa el texto de la portada`, c0.top >= c0.hero - 1, `${c0.hero}/${c0.top}`);
+  const tapa = await p.evaluate((y) => { scrollTo(0, y); const s = document.querySelector('#proyectos'); const r = s.getBoundingClientRect(); const x = document.querySelector('.capa').getBoundingClientRect(); return { fondo: getComputedStyle(s).backgroundColor, encima: r.top <= x.bottom && r.bottom >= x.bottom - 1 }; }, py - height * 0.4);
+  ok(`${L}: Proyectos tapa al cristal aunque se llegue de golpe`, tapa.fondo === 'rgb(241, 241, 241)' && tapa.encima, JSON.stringify(tapa));
   // Gesto real con el dedo por toda la sección, bajando y subiendo: ni cambia de proyecto ni salta
   const cdp = await c.newCDPSession(p);
   await p.evaluate((y) => scrollTo(0, y), py - height);
@@ -36,14 +46,16 @@ const probar = async ([width, height]) => {
       await toque('touchEnd');
       await p.waitForTimeout(60);
     }
-    await p.waitForTimeout(300);
+    // Hasta que la inercia termina: si no, el siguiente tramo empieza a medirse con la página aún en marcha
+    const resto = await p.evaluate(() => new Promise((r) => { const y0 = scrollY; let y = y0, q = 0; const f = () => { q = scrollY === y ? q + 1 : 0; y = scrollY; if (q > 12) r(Math.round(y - y0)); else requestAnimationFrame(f); }; f(); }));
+    if (resto) console.log(`INFO ${L}: inercia de ${resto} px tras soltar`);
   };
   await dedo(-(height + ph));
   const g = await p.evaluate(() => { const m = window.__m; const y = m.y; let atras = 0; for (let i = 1; i < y.length; i++) if (y[i] < y[i - 1] - 1) atras++; const r = { n: [...m.n], alto: m.alto.size, sec: m.sec.size, atras, vuelo: m.vuelo, avance: Math.round(y.at(-1) - y[0]) }; m.y = [y.at(-1)]; return r; });
   ok(`${L}: al bajar con el dedo no cambia de proyecto`, g.n.length === 1, g.n.join());
   ok(`${L}: al bajar no hay saltos`, g.atras === 0 && g.alto === 1 && g.sec === 1 && !g.vuelo && g.avance > height, JSON.stringify(g));
   await dedo(height + ph);
-  const h = await p.evaluate(() => { const m = window.__m; m.sigue = false; const y = m.y; let salto = 0; for (let i = 1; i < y.length; i++) if (y[i] > y[i - 1] + 1) salto++; return { n: [...m.n], salto, alto: m.alto.size }; });
+  const h = await p.evaluate(() => { const m = window.__m; m.sigue = false; const y = m.y; let salto = 0; const donde = []; for (let i = 1; i < y.length; i++) if (y[i] > y[i - 1] + 1) { salto++; donde.push([i, Math.round(y[i - 1]), Math.round(y[i]), y.length]); } return { n: [...m.n], salto, donde, alto: m.alto.size }; });
   ok(`${L}: al subir tampoco`, h.n.length === 1 && h.salto === 0 && h.alto === 1, JSON.stringify(h));
   await p.evaluate((y) => scrollTo(0, y), py - 63);
   ok(`${L}: quieto, pasa solo`, await p.waitForFunction(() => document.querySelector('[data-actual]').textContent !== '01', null, { timeout: 5000 }).then(() => true, () => false));

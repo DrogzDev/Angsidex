@@ -197,7 +197,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     .flecha[data-prev] { left: -4px; }
     .flecha[data-next] { right: -4px; }
     /* La captura cede alto en pantallas bajas; las flechas usan el mismo ancho */
-    figure, .borde { width: min(100%, 56svh); margin-inline: auto; box-sizing: border-box; }
+    figure, .borde { width: min(100%, max(56svh, 20rem)); margin-inline: auto; box-sizing: border-box; }
     /* El pie cabe en el hueco: los títulos quedan todos a la misma altura */
     figure { position: relative; }
     figcaption { position: absolute; top: 100%; left: 1.678%; margin: 0; font-size: 9.5px; line-height: 16px; }

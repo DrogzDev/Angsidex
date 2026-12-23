@@ -1,6 +1,8 @@
 ---
 /**
  * Hero → «Lo que construimos» → Proyectos, sobre un único canvas.
+ * En el teléfono el canvas se muda a .tramo (src/scripts/mundo.ts): sube con la página, se queda fijo mientras el cristal
+ * se transforma y Proyectos lo tapa al llegar. El navegador hace todo el desplazamiento; el 3D nunca persigue a la página.
  * No hay pin ni se toca la rueda: el canvas es sticky y la página se desplaza con normalidad.
  * El recorrido extra (.tramo) solo existe con la clase html.con-3d (BaseLayout la pone antes de pintar); sin ella la página sigue de largo del hero a los proyectos.
  */
@@ -17,7 +19,7 @@ import { publishedProjects } from '../../data/projects';
     </div>
   </div>
   <Hero />
-  <div class="tramo" aria-hidden="true"></div>
+  <div class="tramo" data-tramo aria-hidden="true"></div>
   <Projects />
 </div>
 
@@ -41,8 +43,18 @@ import { publishedProjects } from '../../data/projects';
   .rotulo p { font-size: clamp(3.4rem, 9.4vw, 10rem); }
 
   @media (max-width: 1023px) {
-    :global(html.con-3d) .tramo { height: 95vh; }
-    .rotulo { align-items: flex-start; padding-top: calc(var(--nav-h) + 6vh); }
-    .rotulo p { font-size: clamp(3.2rem, 16vw, 7rem); }
+    .mundo { --escenario: calc(100svh - var(--nav-h)); }
+    /* Hasta que el script la muda, la capa no ocupa sitio */
+    :global(html.con-3d) .mundo > .capa { display: none; }
+    :global(html.con-3d) .tramo { position: relative; z-index: 0; height: 260svh; margin-bottom: calc(var(--escenario) * -1); }
+    :global(html.con-3d) .tramo > :global(.capa) { top: var(--nav-h); height: var(--escenario); margin: 0; }
+    /* La hoja: opaca, con un borde superior difuminado */
+    :global(html.con-3d) .mundo > :global(#proyectos) { background: var(--color-bg); }
+    :global(html.con-3d) .mundo > :global(#proyectos)::before {
+      content: ''; position: absolute; inset: auto 0 100%; height: 90px; pointer-events: none;
+      background: linear-gradient(to top, var(--color-bg), rgb(241 241 241 / 0));
+    }
+    .rotulo { align-items: flex-start; padding-top: 5svh; }
+    .rotulo p { font-size: min(max(3.2rem, 16vw), 7rem, 18svh); }
   }
 </style>

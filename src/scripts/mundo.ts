@@ -8,11 +8,21 @@ const raiz = document.documentElement;
 const mundo = document.querySelector<HTMLElement>('[data-mundo]');
 const marco = document.querySelector<HTMLElement>('[data-marco]');
 /**
- * En pantallas táctiles el scroll va por delante del dibujo: un cristal que persigue el marco tiembla.
- * Ahí se disuelve en el centro antes de que llegue Proyectos, que es una sección normal.
+ * En pantallas táctiles el scroll va por delante del dibujo: un modelo que persigue a la página tiembla y se queda atrás.
+ * Ahí el canvas vive dentro de .tramo y lo mueve el navegador; aquí solo se decide cuánto se ha transformado.
  */
 const movil = matchMedia('(max-width: 1023px)');
 const hueco = document.querySelector<HTMLElement>('[data-hueco]');
+
+const capa = document.querySelector<HTMLElement>('.capa');
+const tramo = document.querySelector<HTMLElement>('[data-tramo]');
+/** Coloca el canvas donde toca en cada formato. La altura de .tramo es fija por CSS: mudarlo no mueve la página. */
+function ubicar() {
+  if (!mundo || !capa || !tramo) return;
+  if (movil.matches) tramo.append(capa);
+  else mundo.prepend(capa);
+}
+if (raiz.classList.contains('con-3d')) ubicar();
 
 /** Vuelve a la página sin 3D sin mover lo que se está leyendo. */
 function sin3d() {
@@ -62,9 +72,9 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
       rotulo.style.transform = `translateY(${((1 - suave(p, 0.31, 0.43)) * 40 - suave(p, 0.44, 0.54) * 60).toFixed(1)}px)`;
       // Los datos secundarios del hero se apagan antes de que el logo pase por encima
       const [d, h] = innerWidth < innerHeight * 0.9 ? [0.2, 0.29] : [0.05, 0.15];
-      const o = (1 - suave(p, d, h)).toFixed(3);
+      const o = movil.matches ? '' : (1 - suave(p, d, h)).toFixed(3);
       secundarios.forEach((e) => { e.style.opacity = o; });
-      canvas.style.opacity = movil.matches ? (1 - suave(p, 0.8, 0.95)).toFixed(3) : '';
+      canvas.style.opacity = movil.matches ? (1 - suave(p, 0.78, 0.96)).toFixed(3) : '';
       if (enVuelo && !movil.matches) { const o = suave(p, 0.87, 0.97).toFixed(3); textos.forEach((e) => { e.style.opacity = o; }); }
       // Relevo: el cristal ya está exactamente sobre el marco (o disuelto, en el teléfono), así que se muestra el HTML y se deja de dibujar
       if (p === 1 && bruto === 1) { volar(false); s.pausar(true); }
@@ -79,16 +89,18 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   });
   escena = s;
 
-  // En móvil termina cuando la sección asoma por la mitad de la pantalla. En escritorio aterriza un poco antes del menú: subir unos píxeles para usar las flechas no reactiva el cristal
-  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (movil.matches ? 0.5 : 0.15);
+  // En móvil empieza cuando el escenario está por fijarse y termina con Proyectos a media pantalla.
+  const inicio = () => (movil.matches ? Math.max(tramo!.getBoundingClientRect().top + scrollY - 64 - innerHeight * 0.25, 0) : 0);
+  // En escritorio aterriza un poco antes del menú: subir unos píxeles para usar las flechas no reactiva el cristal
+  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (movil.matches ? 0.4 : 0.15);
   const mover = (g: ScrollTrigger) => {
     // Los últimos 2 px cuentan como llegada: el scroll del navegador no siempre cae en el píxel exacto
     bruto = g.end - scrollY <= 2 ? 1 : g.progress;
     s.ir(bruto);
     if (bruto < 1) { volar(true); s.pausar(false); }
   };
-  const gatillo: ScrollTrigger | undefined = ScrollTrigger.create({ start: 0, end: () => Math.max(fin(), 1), invalidateOnRefresh: true, onUpdate: mover, onRefresh: mover });
-  movil.addEventListener('change', relevo);
+  const gatillo: ScrollTrigger | undefined = ScrollTrigger.create({ start: inicio, end: () => Math.max(fin(), 1), invalidateOnRefresh: true, onUpdate: mover, onRefresh: mover });
+  movil.addEventListener('change', () => { ubicar(); relevo(); ScrollTrigger.refresh(); });
   mover(gatillo);
   s.saltar(bruto);
   if (bruto === 1) { canvas.style.visibility = 'hidden'; }
