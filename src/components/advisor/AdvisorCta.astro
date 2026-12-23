@@ -1,8 +1,8 @@
 ---
 import Icon from '../Icon.astro';
+import { advisorEnabled as enabled } from '../../config/site';
 
 /** Invitación a consultar con la IA, visible en el cotizador. Solo aparece si hay backend configurado. */
-const enabled = !!import.meta.env.PUBLIC_API_URL;
 ---
 
 {enabled && (

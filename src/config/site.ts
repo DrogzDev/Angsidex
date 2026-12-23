@@ -22,6 +22,15 @@ export const site = {
   },
 } as const;
 
+/**
+ * Interruptor del asesor de IA de la web (burbuja, botones y chat). Ponlo en `true` para reactivarlo.
+ * No afecta a la calculadora ni al panel, que también usan la API.
+ */
+const ADVISOR_ON: boolean = false;
+
+/** El asesor necesita además el backend configurado (PUBLIC_API_URL). */
+export const advisorEnabled = ADVISOR_ON && !!import.meta.env.PUBLIC_API_URL;
+
 export const contactUrls = {
   whatsapp: site.contact.whatsapp ? `https://wa.me/${site.contact.whatsapp}` : null,
   instagram: site.contact.instagram ? `https://instagram.com/${site.contact.instagram}` : null,

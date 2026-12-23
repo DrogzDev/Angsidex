@@ -3,9 +3,7 @@ import Icon from '../Icon.astro';
 import { waLink, waMessages } from '../../lib/whatsapp';
 import { baseById } from '../../data/pricing';
 import { nfcService } from '../../data/services';
-
-/** El asesor de IA solo existe si hay backend configurado; si no, el CTA principal lleva a la calculadora. */
-const aiEnabled = !!import.meta.env.PUBLIC_API_URL;
+import { advisorEnabled as aiEnabled } from '../../config/site';
 
 const whatsapp = waLink(waMessages.hero);
 const desde = `$${baseById('automatizacion')!.price} USD`;

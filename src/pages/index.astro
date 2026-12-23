@@ -7,7 +7,7 @@ import Faq from '../components/sections/Faq.astro';
 import CalculatorSection from '../components/sections/CalculatorSection.astro';
 import { faqs } from '../data/faq';
 import { services } from '../data/services';
-import { site, contactUrls } from '../config/site';
+import { site, contactUrls, advisorEnabled } from '../config/site';
 
 const faqLd = {
   '@context': 'https://schema.org',
@@ -58,7 +58,7 @@ const siteLd = {
 
 <BaseLayout
   title="Angsidex — Desarrollo de páginas web, tiendas online y sistemas en Venezuela"
-  description="Desarrollamos páginas web, tiendas online, sistemas a medida, automatizaciones y tarjetas NFC para negocios en Venezuela. Cotiza con IA o con nuestra calculadora y recibe un estimado al instante."
+  description={`Desarrollamos páginas web, tiendas online, sistemas a medida, automatizaciones y tarjetas NFC para negocios en Venezuela. Cotiza con ${advisorEnabled ? 'IA o con ' : ''}nuestra calculadora y recibe un estimado al instante.`}
 >
   <script type="application/ld+json" set:html={JSON.stringify(businessLd)} slot="head" />
   <script type="application/ld+json" set:html={JSON.stringify(siteLd)} slot="head" />

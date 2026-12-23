@@ -1,8 +1,8 @@
 ---
 import Icon from '../Icon.astro';
+import { advisorEnabled as enabled } from '../../config/site';
 
 /** Asistente comercial. Solo se renderiza si hay backend configurado (PUBLIC_API_URL). */
-const enabled = !!import.meta.env.PUBLIC_API_URL;
 const sitekey = (import.meta.env.PUBLIC_TURNSTILE_SITEKEY as string | undefined) ?? '';
 
 const budgets = [
