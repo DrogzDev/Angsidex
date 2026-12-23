@@ -756,7 +756,8 @@ async function worldChecks(b) {
     });
     await ir(fin * 0.6);
     let e = await est();
-    ok(`${L}: a mitad de camino el cristal vuela y la ficha espera`, e.vuelo && e.fig === '0', JSON.stringify(e));
+    const mov = n === '390'; // en el teléfono el cristal se disuelve y la ficha nunca se oculta
+    ok(`${L}: a mitad de camino el cristal se dibuja${mov ? '' : ' y la ficha espera'}`, e.dibuja && (mov ? !e.vuelo && e.fig === '1' : e.vuelo && e.fig === '0'), JSON.stringify(e));
     await ir(Math.ceil(fin));
     e = await est();
     ok(`${L}: al llegar queda el HTML y el render se detiene`, !e.vuelo && e.fig === '1' && !e.dibuja, JSON.stringify(e));
@@ -764,7 +765,7 @@ async function worldChecks(b) {
     e = await est();
     ok(`${L}: más abajo no se dibuja nada`, !e.dibuja && !e.vuelo, JSON.stringify(e));
     await ir(fin * 0.6);
-    ok(`${L}: es reversible`, (await est()).vuelo);
+    ok(`${L}: es reversible`, (await est()).dibuja);
     await ir(0);
     e = await est();
     ok(`${L}: arriba el hero vuelve y el logo sigue vivo`, e.dibuja && await page.evaluate(() => getComputedStyle(document.querySelector('.facts')).opacity === '1'), JSON.stringify(e));

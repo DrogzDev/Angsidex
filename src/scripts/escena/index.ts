@@ -21,13 +21,15 @@ interface Opciones {
   /** Marco HTML del primer proyecto, donde aterriza el cristal. */
   marco: HTMLElement;
   captura: string;
+  /** false: el cristal termina centrado en la pantalla, sin perseguir el marco (teléfono y tableta). */
+  aterriza: () => boolean;
   /** Se llama en cada cuadro con el progreso suavizado. */
   alPintar: (p: number) => void;
   /** El dispositivo no da la talla ni con la resolución mínima. */
   alRendirse: () => void;
 }
 
-export async function crearEscena({ canvas, hueco, marco, captura, alPintar, alRendirse }: Opciones) {
+export async function crearEscena({ canvas, hueco, marco, captura, aterriza, alPintar, alRendirse }: Opciones) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.toneMapping = THREE.NoToneMapping;
   const [gltf, foto] = await Promise.all([
@@ -150,9 +152,11 @@ export async function crearEscena({ canvas, hueco, marco, captura, alPintar, alR
     cx = mezclar(cx, W * 0.5, 0.44, 0.66);
     cy = mezclar(cy, H * 0.53, 0.44, 0.66);
     s = mezclar(s, Math.min((W * 0.9) / PANTALLA.w, (H * 0.66) / PANTALLA.h), 0.45, 0.7);
-    cx = mezclar(cx, m.left + m.width / 2 - c.left, 0.72, 0.94);
-    cy = mezclar(cy, m.top + m.height / 2 - c.top, 0.72, 0.94);
-    s = mezclar(s, m.width / PANTALLA.w, 0.72, 0.92);
+    if (aterriza()) {
+      cx = mezclar(cx, m.left + m.width / 2 - c.left, 0.72, 0.94);
+      cy = mezclar(cy, m.top + m.height / 2 - c.top, 0.72, 0.94);
+      s = mezclar(s, m.width / PANTALLA.w, 0.72, 0.92);
+    }
 
     // Reposo y cursor: se apagan al avanzar para no pelear con el scroll
     const libre = 1 - smoothstep(p, 0.03, 0.26);

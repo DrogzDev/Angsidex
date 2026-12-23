@@ -179,7 +179,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     .problema { font-size: 16px; }
     .flecha { width: 62px; height: 62px; margin-top: -31px; }
   }
-  /* Escena fija, como en «Cómo trabajamos»: sticky, sin tocar la rueda. La clase solo se pone si el contenido cabe. */
+  /* Escena fija, solo en escritorio y si el contenido cabe: sticky, sin tocar la rueda. */
   :global(html.proyectos-fijos) .proyectos { display: block; align-content: normal; padding-block: 0; height: calc(100svh - var(--nav-h) + var(--n) * 45vh); }
   :global(html.proyectos-fijos) .proyectos > .container { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
   :global(html.proyectos-fijos) .proyectos > .container > * { flex: none; }
@@ -196,7 +196,6 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     .flecha { width: 44px; height: 44px; margin-top: -22px; }
     .flecha[data-prev] { left: -4px; }
     .flecha[data-next] { right: -4px; }
-    .cabeza { margin-bottom: 16px; }
     /* La captura cede alto en pantallas bajas; las flechas usan el mismo ancho */
     figure, .borde { width: min(100%, 56svh); margin-inline: auto; box-sizing: border-box; }
     /* El pie cabe en el hueco: los títulos quedan todos a la misma altura */
@@ -210,12 +209,10 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     .acciones .btn { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
     /* El cambio es un fundido en el sitio: sin texto entrando desde fuera de la pantalla */
     :global(html.js) .many .texto, :global(html.js) .many .pasado .texto { transform: none; }
-    /* Escena fija en el teléfono: solo lo esencial, para ver captura y texto a la vez */
-    :global(html.proyectos-fijos) .cabeza .lead, :global(html.proyectos-fijos) .wa { display: none; }
-    :global(html.proyectos-fijos) .cabeza { align-items: center; margin-bottom: 12px; }
-    :global(html.proyectos-compactos) .problema { display: none; }
-    :global(html.proyectos-compactos) figure, :global(html.proyectos-compactos) .borde { width: min(100%, 90svh - 210px, 78vw); }
-    :global(html.proyectos-compactos) .desc { font-size: 14.5px; }
+    /* En el teléfono, solo lo esencial, para ver captura, texto y botones a la vez */
+    .cabeza .lead, .wa { display: none; }
+    .cabeza { align-items: center; margin-bottom: 12px; }
+    .proyectos { padding-block: 24px 36px; }
     figure { order: -1; }
     .desc, .problema { max-width: 36rem; }
   }
@@ -294,7 +291,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     seccion.addEventListener('focusin', programar);
     seccion.addEventListener('focusout', () => setTimeout(programar));
     document.addEventListener('visibilitychange', programar);
-    new IntersectionObserver(([v]) => { visible = v.isIntersecting; raiz.classList.toggle('en-proyectos', visible); programar(); }, { threshold: 0.5 }).observe(lista);
+    new IntersectionObserver(([v]) => { visible = v.isIntersecting; raiz.classList.toggle('en-proyectos', visible); programar(); }, { threshold: 0.35 }).observe(lista);
 
     // El cristal 3D siempre lleva la captura del primer proyecto (src/scripts/mundo.ts)
     let volando = raiz.classList.contains('en-vuelo');
@@ -306,20 +303,15 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
       programar();
     }).observe(raiz, { attributeFilter: ['class'] });
 
-    // --- Escena fija: solo si todo cabe en la pantalla ---
+    // --- Escena fija: solo en escritorio y si todo cabe en la pantalla. En el teléfono es una sección normal ---
+    const ancho = matchMedia('(min-width: 1024px)');
     const sonda = seccion.querySelector<HTMLElement>('[data-sonda]')!;
     const escenario = seccion.querySelector<HTMLElement>('[data-escenario]')!;
     const medir = () => {
       const [cabeza, vitrina] = [...escenario.children] as HTMLElement[];
       const cabe = () => cabeza.offsetHeight + parseFloat(getComputedStyle(cabeza).marginBottom) + vitrina.offsetHeight + 24 <= sonda.offsetHeight;
       const antes = raiz.classList.contains('proyectos-fijos');
-      raiz.classList.remove('proyectos-compactos');
-      raiz.classList.toggle('proyectos-fijos', !quieto.matches);
-      if (!quieto.matches && !cabe()) {
-        // En pantallas bajas se omite «Qué resuelve»; si ni así cabe (teléfono en horizontal), la sección sigue normal
-        raiz.classList.add('proyectos-compactos');
-        if (!cabe()) raiz.classList.remove('proyectos-fijos', 'proyectos-compactos');
-      }
+      raiz.classList.toggle('proyectos-fijos', ancho.matches && !quieto.matches && cabe());
       return antes !== raiz.classList.contains('proyectos-fijos');
     };
     const tramoActual = () => {
@@ -341,8 +333,10 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     });
     // Con la tipografía definitiva la altura puede cambiar; el resize avisa a ScrollTrigger
     document.fonts.ready.then(() => { if (medir()) dispatchEvent(new Event('resize')); });
-    // El scroll también pasa proyectos, a partir del que se esté viendo
     addEventListener('scroll', () => {
+      // En el teléfono el scroll nunca cambia de proyecto: mientras la página se mueve, el pase automático también espera
+      if (!ancho.matches) { programar(); return; }
+      // En escritorio, el scroll pasa proyectos a partir del que se esté viendo
       const sube = scrollY < yPrevia;
       yPrevia = scrollY;
       if (volando || !raiz.classList.contains('proyectos-fijos')) return;

@@ -7,6 +7,11 @@ import type { Escena } from './escena';
 const raiz = document.documentElement;
 const mundo = document.querySelector<HTMLElement>('[data-mundo]');
 const marco = document.querySelector<HTMLElement>('[data-marco]');
+/**
+ * En pantallas táctiles el scroll va por delante del dibujo: un cristal que persigue el marco tiembla.
+ * Ahí se disuelve en el centro antes de que llegue Proyectos, que es una sección normal.
+ */
+const movil = matchMedia('(max-width: 1023px)');
 const hueco = document.querySelector<HTMLElement>('[data-hueco]');
 
 /** Vuelve a la página sin 3D sin mover lo que se está leyendo. */
@@ -38,13 +43,18 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   const volar = (si: boolean) => {
     if (si === enVuelo) return;
     enVuelo = si;
-    raiz.classList.toggle('en-vuelo', si);
     canvas.style.visibility = si ? '' : 'hidden';
-    if (!si) textos.forEach((e) => e.style.removeProperty('opacity'));
+    relevo();
+  };
+  /** Solo en escritorio el marco HTML y sus textos esperan ocultos al cristal. */
+  const relevo = () => {
+    const espera = enVuelo && !movil.matches;
+    raiz.classList.toggle('en-vuelo', espera);
+    if (!espera) textos.forEach((e) => e.style.removeProperty('opacity'));
   };
 
   const s = await crearEscena({
-    canvas, hueco, marco, captura: mundo.dataset.captura!,
+    canvas, hueco, marco, captura: mundo.dataset.captura!, aterriza: () => !movil.matches,
     alPintar(p) {
       const ve = suave(p, 0.32, 0.4) * (1 - suave(p, 0.44, 0.51));
       rotulo.style.opacity = ve.toFixed(3);
@@ -54,8 +64,9 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
       const [d, h] = innerWidth < innerHeight * 0.9 ? [0.2, 0.29] : [0.05, 0.15];
       const o = (1 - suave(p, d, h)).toFixed(3);
       secundarios.forEach((e) => { e.style.opacity = o; });
-      if (enVuelo) { const o = suave(p, 0.87, 0.97).toFixed(3); textos.forEach((e) => { e.style.opacity = o; }); }
-      // Relevo: el cristal ya está exactamente sobre el marco, así que se muestra el HTML y se deja de dibujar
+      canvas.style.opacity = movil.matches ? (1 - suave(p, 0.8, 0.95)).toFixed(3) : '';
+      if (enVuelo && !movil.matches) { const o = suave(p, 0.87, 0.97).toFixed(3); textos.forEach((e) => { e.style.opacity = o; }); }
+      // Relevo: el cristal ya está exactamente sobre el marco (o disuelto, en el teléfono), así que se muestra el HTML y se deja de dibujar
       if (p === 1 && bruto === 1) { volar(false); s.pausar(true); }
     },
     alRendirse() {
@@ -68,8 +79,8 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   });
   escena = s;
 
-  // Aterriza antes de que la sección toque el menú (en móvil, en cuanto la captura se ve entera): subir unos píxeles para usar las flechas no reactiva el cristal
-  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (innerWidth < 1024 ? 0.35 : 0.15);
+  // En móvil termina cuando la sección asoma por la mitad de la pantalla. En escritorio aterriza un poco antes del menú: subir unos píxeles para usar las flechas no reactiva el cristal
+  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (movil.matches ? 0.5 : 0.15);
   const mover = (g: ScrollTrigger) => {
     // Los últimos 2 px cuentan como llegada: el scroll del navegador no siempre cae en el píxel exacto
     bruto = g.end - scrollY <= 2 ? 1 : g.progress;
@@ -77,6 +88,7 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
     if (bruto < 1) { volar(true); s.pausar(false); }
   };
   const gatillo: ScrollTrigger | undefined = ScrollTrigger.create({ start: 0, end: () => Math.max(fin(), 1), invalidateOnRefresh: true, onUpdate: mover, onRefresh: mover });
+  movil.addEventListener('change', relevo);
   mover(gatillo);
   s.saltar(bruto);
   if (bruto === 1) { canvas.style.visibility = 'hidden'; }

@@ -46,9 +46,9 @@ await Promise.all([[2548, 1254], [1366, 650], [390, 760], [320, 568]].map(async 
   await p.evaluate(() => scrollTo(0, document.querySelector('#proyectos').getBoundingClientRect().top + scrollY - 400));
   await p.waitForTimeout(600);
   const z = await est();
-  if (z.con3d) ok(`${L}: al volver al cristal está el primero y sin flechas`, z.vuelo && z.n === '01', JSON.stringify([z.vuelo, z.n]));
+  if (z.con3d && width >= 1024) ok(`${L}: al volver al cristal está el primero y sin flechas`, z.vuelo && z.n === '01', JSON.stringify([z.vuelo, z.n]));
   await p.waitForTimeout(3300);
-  if (z.con3d) ok(`${L}: en vuelo no avanza`, (await est()).n === '01');
+  if (z.con3d && width >= 1024) ok(`${L}: en vuelo no avanza`, (await est()).n === '01');
   ok(`${L}: sin errores`, !errs.length, errs.join('|'));
   await p.close();
 }));
