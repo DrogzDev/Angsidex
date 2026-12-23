@@ -4,7 +4,7 @@
 // Preparación (el asesor solo existe si PUBLIC_API_URL está definida al compilar):
 //   PUBLIC_API_URL=http://api.mock.test npx astro build && npx astro preview --background --port 4399
 // Uso:
-//   node tools/mobile-audit.mjs <url> [--browsers=chromium,webkit] [--shots=<dir>] [--only=<grupo,...>]
+//   node tools/mobile-audit.mjs <url> [--browsers=chromium,webkit] [--shots=<dir>] [--only=<grupo,...>] [--sizes=<320,1440,...> (solo projects)]
 // Grupos: pages, mundo, proceso, menu, keyboard, projects, calc, advisor, hosting, faq, contact, motion, layers
 import { chromium, webkit } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -325,7 +325,7 @@ async function keyboardChecks(b) {
 
 // --- Proyectos --------------------------------------------------------------------
 async function projectChecks(b) {
-  for (const n of ['320', '390', '768', '1440']) {
+  for (const n of opt('sizes', '320,390,768,1440').split(',')) {
     const v = vp(n);
     const ctx = await newCtx(b, v);
     await mockNetwork(ctx);
@@ -336,6 +336,8 @@ async function projectChecks(b) {
     
     await settle(page, 800);
     const L = `proyectos ${n}`;
+    // Sin locator.click(): Playwright desplaza la página al pulsar, y aquí el scroll también cambia de proyecto
+    const pulsar = (sel) => page.evaluate((s) => document.querySelector(`#proyectos ${s}`).click(), sel);
     const ficha = () => page.evaluate(() => {
       const li = document.querySelector('#proyectos .proyecto.activo');
       const img = li.querySelector('img');
@@ -348,8 +350,17 @@ async function projectChecks(b) {
       };
     });
     const esperado = ['Venecambio', 'Angsidex NFC', 'BluePeak Roof Systems', 'AngHealth'];
+    // Pasan solos cada 3 s y el botón los detiene
+    const antes = (await ficha()).name;
+    await page.waitForFunction((x) => document.querySelector('#proyectos .activo h3').textContent.trim() !== x, antes, { timeout: 5000 }).catch(() => {});
+    ok(`${L}: el siguiente proyecto entra solo`, (await ficha()).name !== antes);
+    await pulsar('[data-pausa]');
+    const detenido = (await ficha()).name;
+    await page.waitForTimeout(3600);
+    ok(`${L}: la pausa detiene el pase`, (await ficha()).name === detenido);
+    while ((await ficha()).name !== esperado[0]) { await pulsar('[data-prev]'); await settle(page, 700); }
     for (let i = 0; i < esperado.length; i++) {
-      if (i) { await page.locator('#proyectos [data-next]').click(); await settle(page, 900); }
+      if (i) { await pulsar('[data-next]'); await settle(page, 900); }
       const c = await ficha();
       ok(`${L}: ficha ${i + 1} es «${esperado[i]}», con captura, contador y una sola activa`, c.name === esperado[i] && c.img && !!c.alt && c.cuenta === `0${i + 1}` && c.activos === 1 && c.inertes === esperado.length - 1, JSON.stringify(c));
       ok(`${L}: «${c.name}» ofrece algo similar`, !!c.similar);
@@ -359,7 +370,7 @@ async function projectChecks(b) {
         await popup?.close();
       }
     }
-    await page.locator('#proyectos [data-prev]').click();
+    await pulsar('[data-prev]');
     await settle(page, 900);
     ok(`${L}: «anterior» retrocede`, (await ficha()).name === esperado.at(-2));
     // Gesto con el dedo

@@ -1,6 +1,6 @@
 /**
  * Une el scroll con la escena 3D de la portada.
- * Progreso 0 = arriba del todo; 1 = la sección Proyectos llega bajo el menú y el cristal ya coincide con el marco HTML.
+ * Progreso 0 = arriba del todo; 1 = la sección Proyectos está por llegar al menú y el cristal ya coincide con el marco HTML.
  */
 import type { Escena } from './escena';
 
@@ -68,7 +68,8 @@ async function iniciar(mundo: HTMLElement, marco: HTMLElement, hueco: HTMLElemen
   });
   escena = s;
 
-  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64);
+  // Aterriza antes de que la sección toque el menú (en móvil, en cuanto la captura se ve entera): subir unos píxeles para usar las flechas no reactiva el cristal
+  const fin = () => proyectos.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) || 64) - innerHeight * (innerWidth < 1024 ? 0.35 : 0.15);
   const mover = (g: ScrollTrigger) => {
     // Los últimos 2 px cuentan como llegada: el scroll del navegador no siempre cae en el píxel exacto
     bruto = g.end - scrollY <= 2 ? 1 : g.progress;

@@ -15,20 +15,23 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
 ---
 
 {projects.length > 0 && (
-  <section id="proyectos" class="proyectos" aria-labelledby="proyectos-title">
-    <div class="container">
+  <section id="proyectos" class="proyectos" style={`--n: ${projects.length}`} aria-labelledby="proyectos-title">
+    <div class="sonda" data-sonda aria-hidden="true"></div>
+    <div class="container" data-escenario>
       <div class="cabeza" data-texto>
         <h2 id="proyectos-title" class="display">Proyectos.</h2>
         <p class="lead">Explora algunas de las soluciones que hemos desarrollado.</p>
         {many && (
           <div class="ctrl">
             <p class="mono cuenta" aria-live="polite"><span class="sr-only">Proyecto </span><span data-actual>{two(1)}</span> / {two(projects.length)}</p>
-            <button type="button" class="arrow" data-prev aria-controls="proyectos-lista" aria-label="Proyecto anterior"><Icon name="chevron-left" size={18} /></button>
-            <button type="button" class="arrow" data-next aria-controls="proyectos-lista" aria-label="Proyecto siguiente"><Icon name="chevron-right" size={18} /></button>
+            <button type="button" class="pausa" data-pausa aria-label="Pausar el pase automático">
+              <Icon name="pause" size={16} class="i-pausa" /><Icon name="play" size={16} class="i-sigue" />
+            </button>
           </div>
         )}
       </div>
 
+      <div class="vitrina">
       <ul class:list={['lista', { many }]} id="proyectos-lista" data-lista>
         {projects.map((p, i) => {
           const wa = whatsapp(p);
@@ -63,23 +66,60 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
           );
         })}
       </ul>
+      {many && (
+        <div class="flechas">
+          <div class="borde">
+            <button type="button" class="flecha" data-prev aria-controls="proyectos-lista" aria-label="Proyecto anterior"><Icon name="chevron-left" size={22} /></button>
+            <button type="button" class="flecha" data-next aria-controls="proyectos-lista" aria-label="Proyecto siguiente"><Icon name="chevron-right" size={22} /></button>
+          </div>
+        </div>
+      )}
+      </div>
     </div>
   </section>
 )}
 
 <style>
-  .proyectos { padding-block: clamp(20px, 2.6vw, 36px) clamp(40px, 5vw, 72px); overflow-x: clip; }
+  /* El margen compensa el scroll-padding global: el ancla deja la sección justo bajo el menú, con el cristal ya en su sitio */
+  .proyectos { scroll-margin-top: -13px; padding-block: clamp(20px, 2.6vw, 36px) clamp(40px, 5vw, 72px); overflow-x: clip; }
   .cabeza { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px 28px; margin-bottom: clamp(18px, 2.4vw, 34px); }
   .cabeza h2 { font-size: clamp(2.8rem, 5vw, 5rem); }
   .cabeza .lead { max-width: 20rem; font-size: 14px; padding-bottom: 4px; }
   .ctrl { display: flex; align-items: center; gap: 8px; }
   .cuenta { white-space: nowrap; margin: 0 10px 0 0; font-size: 12px; color: var(--color-charcoal); }
-  .arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 3px; transition: border-color .2s; }
-  .arrow:hover { border-color: var(--color-charcoal); }
+  .pausa { display: none; place-items: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; color: var(--color-charcoal); }
+  .pausa:hover { color: var(--color-blue-ink); }
+  .pausa :global(.i-sigue), .pausa.parado :global(.i-pausa) { display: none; }
+  .pausa.parado :global(.i-sigue) { display: block; }
+  .sonda { position: absolute; width: 0; height: calc(100svh - var(--nav-h)); visibility: hidden; pointer-events: none; }
 
   /* Sin JS los proyectos quedan uno debajo del otro */
   .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
-  .proyecto { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: clamp(24px, 3.4vw, 52px); align-items: center; }
+  /* La captura también se limita por el alto de la pantalla, para que la sección quepa entera */
+  .vitrina { --columnas: minmax(0, 1fr) min(67%, max(24rem, (100svh - var(--nav-h) - 200px) * 1.6)); --hueco: clamp(28px, 3.4vw, 56px); position: relative; }
+  .proyecto { display: grid; grid-template-columns: var(--columnas); gap: var(--hueco); align-items: center; }
+
+  /* Flechas flotantes sobre los cantos del marco: misma rejilla que las fichas */
+  .flechas { display: none; }
+  :global(html.js) .flechas { position: absolute; inset: 0; z-index: 2; display: grid; grid-template-columns: var(--columnas); gap: var(--hueco); align-items: center; pointer-events: none; transition: opacity .35s; }
+  .borde { grid-column: 2; position: relative; aspect-ratio: 16 / 10; }
+  .flecha {
+    position: absolute; top: 50%; display: grid; place-items: center; width: 54px; height: 54px; margin-top: -27px; padding: 0; border: 0; border-radius: 50%;
+    color: #fff; background: linear-gradient(180deg, #3a78ff, #0f49e0); pointer-events: auto; touch-action: manipulation;
+    box-shadow: inset 0 0 0 1px rgb(150 192 255 / .55), 0 12px 26px -8px rgb(15 73 224 / .65);
+    transition: transform .2s cubic-bezier(.23, 1, .32, 1), box-shadow .2s;
+  }
+  .flecha[data-prev] { left: -20px; }
+  .flecha[data-next] { right: -20px; }
+  .flecha :global(.ico) { transition: transform .2s cubic-bezier(.23, 1, .32, 1); }
+  .flecha:active { transform: scale(.94); }
+  .flecha:focus-visible { outline: 3px solid var(--color-charcoal); outline-offset: 3px; }
+  @media (hover: hover) {
+    .flecha:hover { transform: scale(1.07); box-shadow: inset 0 0 0 1px rgb(190 215 255 / .8), 0 16px 32px -8px rgb(15 73 224 / .8); }
+    .flecha[data-prev]:hover :global(.ico) { transform: translateX(-3px); }
+    .flecha[data-next]:hover :global(.ico) { transform: translateX(3px); }
+  }
+  :global(html.en-vuelo) .flechas { opacity: 0; visibility: hidden; }
   .texto > .mono { margin: 0 0 12px; font-size: 11px; line-height: 1.6; }
   h3 { font-size: clamp(2.6rem, 4.5vw, 4.6rem); overflow-wrap: break-word; }
   .desc { margin: 16px 0 0; max-width: 26rem; font-size: 16px; line-height: 1.5; }
@@ -116,19 +156,46 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
   :global(html.js) .many .pasado .texto { transform: translateX(-28px); }
   :global(html.js) .many .activo .texto { opacity: 1; transform: none; transition-delay: .18s; }
 
+  /* Coloca una ficha en su lado de salida sin que se vea el movimiento */
+  :global(html.js) .many .quieta, :global(html.js) .many .quieta figure, :global(html.js) .many .quieta .texto { transition: none; }
+
   /* Mientras el cristal llega, el marco HTML espera oculto en su sitio (src/scripts/mundo.ts) */
   :global(html.en-vuelo) .proyecto.activo figure { opacity: 0; }
 
   @media (min-width: 1024px) {
-    .proyectos { min-height: calc(100svh - var(--nav-h)); box-sizing: border-box; }
+    /* Fuera del flujo: todas las capturas quedan a la misma altura que las flechas */
+    figure { position: relative; }
+    figcaption { position: absolute; top: 100%; left: 1.678%; margin-top: 8px; }
+    .proyectos { min-height: calc(100svh - var(--nav-h)); box-sizing: border-box; display: grid; align-content: center; }
+    .proyectos > .container { width: 100%; }
   }
+  /* Monitores grandes: la vitrina crece para no dejar media pantalla vacía */
+  @media (min-width: 1700px) and (min-height: 1000px) {
+    .proyectos > .container { max-width: 1680px; }
+    .cabeza h2 { font-size: 6rem; }
+    .cabeza .lead { font-size: 16px; max-width: 24rem; }
+    h3 { font-size: 5.6rem; }
+    .desc { font-size: 18px; }
+    .problema { font-size: 16px; }
+    .flecha { width: 62px; height: 62px; margin-top: -31px; }
+  }
+  /* Escena fija, como en «Cómo trabajamos»: sticky, sin tocar la rueda. La clase solo se pone si el contenido cabe. */
+  :global(html.proyectos-fijos) .proyectos { display: block; align-content: normal; padding-block: 0; height: calc(100svh - var(--nav-h) + var(--n) * 45vh); }
+  :global(html.proyectos-fijos) .proyectos > .container { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; }
+  :global(html.proyectos-fijos) .proyectos > .container > * { flex: none; }
   @media (max-width: 1023px) {
     .cabeza { grid-template-columns: 1fr auto; column-gap: 12px; }
     .cabeza h2 { font-size: clamp(2.2rem, 10vw, 4rem); }
     .ctrl { gap: 6px; }
     .cuenta { margin-right: 0; letter-spacing: 0; }
     .cabeza .lead { grid-row: 2; grid-column: 1 / -1; max-width: none; }
-    .proyecto { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+    .vitrina { --columnas: minmax(0, 1fr); --hueco: clamp(18px, 3.4vw, 28px); }
+    .proyecto { align-items: start; align-content: start; }
+    :global(html.js) .flechas { align-items: start; }
+    .borde { grid-column: 1; }
+    .flecha { width: 46px; height: 46px; margin-top: -23px; }
+    .flecha[data-prev] { left: -8px; }
+    .flecha[data-next] { right: -8px; }
     figure { order: -1; }
     .desc, .problema { max-width: 36rem; }
   }
@@ -139,25 +206,125 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
 </style>
 
 <script>
+  const raiz = document.documentElement;
+  const seccion = document.querySelector<HTMLElement>('#proyectos');
   const lista = document.querySelector<HTMLElement>('[data-lista]');
   const fichas = [...document.querySelectorAll<HTMLElement>('[data-proyecto]')];
-  if (lista && fichas.length > 1) {
-    const actual = document.querySelector<HTMLElement>('[data-actual]')!;
+  if (seccion && lista && fichas.length > 1) {
+    const PAUSA = 3000;
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)');
+    const cuenta = seccion.querySelector<HTMLElement>('.cuenta')!;
+    const actual = seccion.querySelector<HTMLElement>('[data-actual]')!;
+    const boton = seccion.querySelector<HTMLButtonElement>('[data-pausa]')!;
     let i = 0;
-    const ir = (n: number) => {
-      i = (n + fichas.length) % fichas.length;
-      fichas.forEach((f, k) => {
-        f.classList.toggle('activo', k === i);
-        f.classList.toggle('pasado', k < i);
-        f.inert = k !== i;
-      });
+
+    /** `sentido` decide por qué lado entra: del último al primero también se avanza hacia adelante. */
+    const ir = (n: number, sentido: number, alInstante = false) => {
+      const destino = (n + fichas.length) % fichas.length;
+      if (destino === i) return;
+      const sale = fichas[i];
+      const entra = fichas[destino];
+      entra.classList.add('quieta');
+      entra.classList.toggle('pasado', sentido < 0);
+      if (alInstante) sale.classList.add('quieta');
+      void entra.offsetWidth;
+      if (!alInstante) entra.classList.remove('quieta');
+      sale.classList.remove('activo');
+      sale.classList.toggle('pasado', sentido > 0);
+      entra.classList.remove('pasado');
+      entra.classList.add('activo');
+      if (alInstante) { void entra.offsetWidth; entra.classList.remove('quieta'); sale.classList.remove('quieta'); }
+      i = destino;
+      fichas.forEach((f, k) => { f.inert = k !== i; });
       actual.textContent = String(i + 1).padStart(2, '0');
-      // La siguiente captura queda lista antes de pedirla
-      fichas[(i + 1) % fichas.length].querySelector('img')?.setAttribute('loading', 'eager');
+      precargar();
     };
-    ir(0);
-    document.querySelector('#proyectos [data-prev]')!.addEventListener('click', () => ir(i - 1));
-    document.querySelector('#proyectos [data-next]')!.addEventListener('click', () => ir(i + 1));
+    // La siguiente captura queda lista antes de pedirla
+    const precargar = () => fichas[(i + 1) % fichas.length].querySelector('img')?.setAttribute('loading', 'eager');
+    fichas.forEach((f, k) => { f.inert = k !== 0; });
+    precargar();
+
+    // --- Pase automático: solo con la sección a la vista, el cristal ya en su sitio y nadie leyendo los botones ---
+    let reloj = 0;
+    let parado = false;
+    let visible = false;
+    let encima = false;
+    const enfocado = () => !!seccion.querySelector(':focus-visible');
+    const programar = () => {
+      clearTimeout(reloj);
+      if (parado || quieto.matches || !visible || encima || document.hidden || raiz.classList.contains('en-vuelo') || enfocado()) return;
+      reloj = window.setTimeout(() => { ir(i + 1, 1); programar(); }, PAUSA);
+    };
+    const mover = (sentido: number) => { ir(i + sentido, sentido); programar(); };
+    const rotular = () => {
+      boton.classList.toggle('parado', parado);
+      boton.setAttribute('aria-label', parado ? 'Reanudar el pase automático' : 'Pausar el pase automático');
+      // Mientras pasan solos, el lector de pantalla no los anuncia
+      cuenta.setAttribute('aria-live', parado || quieto.matches ? 'polite' : 'off');
+      boton.style.display = quieto.matches ? 'none' : 'grid';
+    };
+    rotular();
+    quieto.addEventListener('change', () => { rotular(); medir(); programar(); });
+    boton.addEventListener('click', () => { parado = !parado; rotular(); programar(); });
+    seccion.querySelector('[data-prev]')!.addEventListener('click', () => mover(-1));
+    seccion.querySelector('[data-next]')!.addEventListener('click', () => mover(1));
+    seccion.querySelectorAll('.acciones, .wa').forEach((e) => {
+      e.addEventListener('pointerenter', (v) => { if ((v as PointerEvent).pointerType === 'mouse') { encima = true; programar(); } });
+      e.addEventListener('pointerleave', () => { encima = false; programar(); });
+    });
+    seccion.addEventListener('focusin', programar);
+    seccion.addEventListener('focusout', () => setTimeout(programar));
+    document.addEventListener('visibilitychange', programar);
+    new IntersectionObserver(([v]) => { visible = v.isIntersecting; programar(); }, { threshold: 0.5 }).observe(lista);
+
+    // El cristal 3D siempre lleva la captura del primer proyecto (src/scripts/mundo.ts)
+    let volando = raiz.classList.contains('en-vuelo');
+    new MutationObserver(() => {
+      const v = raiz.classList.contains('en-vuelo');
+      if (v === volando) return;
+      volando = v;
+      if (v) ir(0, -1, true);
+      programar();
+    }).observe(raiz, { attributeFilter: ['class'] });
+
+    // --- Escena fija: solo si todo cabe en la pantalla ---
+    const sonda = seccion.querySelector<HTMLElement>('[data-sonda]')!;
+    const escenario = seccion.querySelector<HTMLElement>('[data-escenario]')!;
+    const medir = () => {
+      const [cabeza, vitrina] = [...escenario.children] as HTMLElement[];
+      const alto = cabeza.offsetHeight + parseFloat(getComputedStyle(cabeza).marginBottom) + vitrina.offsetHeight;
+      const fija = !quieto.matches && alto + 24 <= sonda.offsetHeight;
+      const cambia = fija !== raiz.classList.contains('proyectos-fijos');
+      raiz.classList.toggle('proyectos-fijos', fija);
+      return cambia;
+    };
+    const tramoActual = () => {
+      const r = seccion.getBoundingClientRect();
+      const extra = r.height - sonda.offsetHeight;
+      return extra > 1 ? Math.min(Math.max((parseFloat(getComputedStyle(raiz).getPropertyValue('--nav-h')) - r.top) / extra, 0), 1) : 0;
+    };
+    const parte = (a: number) => Math.min(Math.floor(a * fichas.length), fichas.length - 1);
+    medir();
+    let tramo = parte(tramoActual());
+    let yPrevia = scrollY;
+    addEventListener('resize', () => { medir(); tramo = parte(tramoActual()); });
+    // Con la tipografía definitiva la altura puede cambiar; el resize avisa a ScrollTrigger
+    document.fonts.ready.then(() => { if (medir()) dispatchEvent(new Event('resize')); });
+    // El scroll también pasa proyectos, a partir del que se esté viendo
+    addEventListener('scroll', () => {
+      const sube = scrollY < yPrevia;
+      yPrevia = scrollY;
+      if (volando || !raiz.classList.contains('proyectos-fijos')) return;
+      const a = tramoActual();
+      // Con holgura: quedarse justo en el límite entre dos tramos no hace saltar de proyecto
+      const holgura = 0.03;
+      const nuevo = a < tramo / fichas.length - holgura || a > (tramo + 1) / fichas.length + holgura ? parte(a) : tramo;
+      const paso = Math.sign(nuevo - tramo);
+      tramo = nuevo;
+      // Al volver hacia la portada se termina en el primero, que es el que recoge el cristal
+      if (sube && a < 0.16) { if (i) { ir(0, -1); programar(); } }
+      else if (paso) mover(paso);
+    }, { passive: true });
 
     // Gesto horizontal con el dedo; el vertical sigue siendo scroll
     let x0 = 0;
@@ -171,7 +338,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
       if (e.pointerId !== toque) return;
       toque = -1;
       const dx = e.clientX - x0;
-      if (Math.abs(dx) > 48) ir(i + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 48) mover(dx < 0 ? 1 : -1);
     });
     lista.addEventListener('pointercancel', () => { toque = -1; });
   }
