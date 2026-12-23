@@ -254,7 +254,7 @@ function renderCard(card: ProposalCard, handlers: CardHandlers): HTMLElement {
     }
     rec.append(ul, el('p', 'total', `Total mensual: ${card.monthly.from ? 'desde ' : ''}${formatUSD(card.monthly.total)}/mes`));
   } else {
-    rec.append(el('p', 'total', 'Sin costos mensuales con Angside en esta opción.'));
+    rec.append(el('p', 'total', 'Sin costos mensuales con Angsidex en esta opción.'));
   }
   root.append(rec);
 

@@ -1,56 +1,56 @@
 ---
-import Icon from '../Icon.astro';
+import { testimonials } from '../../data/testimonials';
 
-const values = [
-  { icon: 'layers', title: 'Diseño funcional', text: 'Interfaces claras, pensadas para usarse.' },
-  { icon: 'handshake', title: 'Trato directo', text: 'Comunicación cercana durante todo el proyecto.' },
-  { icon: 'trending-up', title: 'Soluciones escalables', text: 'Base sólida para crecer contigo.' },
-  { icon: 'headset', title: 'Soporte y evolución', text: 'Seguimos mejorando después del lanzamiento.' },
+const puntos = [
+  { t: 'Desde Caracas', d: 'Trabajamos desde Venezuela y conocemos cómo se vende, se cobra y se factura aquí.' },
+  { t: 'Hablas con quien desarrolla', d: 'La persona que escucha tu idea es la misma que la construye.' },
+  { t: 'Propuestas claras', d: 'Alcance, precio, plazos y condiciones por escrito antes de empezar.' },
+  { t: 'Seguimiento del proyecto', d: 'Ves avances durante el desarrollo, no solo el resultado final.' },
+  { t: 'Soporte si lo quieres', d: 'El mantenimiento y el hosting son opcionales y se cotizan aparte.' },
 ];
 ---
 
-<section id="nosotros" class="section">
+<section id="nosotros" class="section" aria-labelledby="nosotros-title">
   <div class="container">
-    <div class="section-head">
-      <p class="mono label"><b>02</b><span>Quiénes somos</span></p>
-      <div class="about">
-        <div class="text">
-          <h2 class="display title">
-            Un estudio<br />de desarrollo<br />que piensa en<br /><span class="accent">tu crecimiento</span>
-          </h2>
-          <p class="lead body">
-            En Angside combinamos diseño, tecnología y estrategia para desarrollar soluciones digitales prácticas, escalables y adaptadas a las necesidades reales de cada negocio.
-          </p>
-        </div>
-        <ul class="values">
-          {values.map((v) => (
-            <li>
-              <Icon name={v.icon} size={18} />
-              <b>{v.title}</b>
-              <span>{v.text}</span>
-            </li>
-          ))}
-        </ul>
-        <figure class="photo">
-          <img src="/media/estudio.webp" alt="Estudio de Angside: un equipo con iluminación y dos monitores mostrando el sitio de Angside" width="1600" height="1200" loading="lazy" decoding="async" />
-          <figcaption class="mono">Nuestro estudio</figcaption>
-        </figure>
+    <div class="rejilla">
+      <figure>
+        <img src="/media/estudio-equipo.webp" alt="Interior de uno de los equipos del estudio, iluminado en azul" width="900" height="1200" loading="lazy" decoding="async" />
+        <figcaption class="mono">Nuestro estudio, Caracas</figcaption>
+      </figure>
+      <div>
+        <h2 id="nosotros-title" class="display">Detrás de<br /><span class="accent">Angsidex.</span></h2>
+        <p class="intro">Somos un estudio de desarrollo pequeño y directo. Diseñamos y programamos páginas, tiendas y sistemas para negocios que necesitan que las cosas funcionen.</p>
+        <dl>
+          {puntos.map((p) => <div><dt>{p.t}</dt><dd>{p.d}</dd></div>)}
+        </dl>
       </div>
     </div>
+
+    {testimonials.length > 0 && (
+      <ul class="testimonios" aria-label="Testimonios">
+        {testimonials.map((t) => <li><blockquote>{t.quote}</blockquote><p><b>{t.name}</b> {t.role}, {t.business}</p></li>)}
+      </ul>
+    )}
   </div>
 </section>
 
 <style>
-  .about { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr) minmax(0, 1fr); gap: 28px; align-items: start; }
-  .title { font-size: clamp(2.1rem, 3.5vw, 3.2rem); line-height: 0.98; }
-  .body { margin-top: 16px; font-size: 12.5px; max-width: 28rem; }
-  .values { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px 18px; }
-  .values li { display: grid; gap: 4px; align-content: start; }
-  .values b { font-size: 12.5px; font-weight: 600; }
-  .values span { font-size: 11.5px; color: var(--color-muted); line-height: 1.4; }
-  .photo { margin: 0; }
-  .photo img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 3px; background: var(--color-graphite); }
-  .photo figcaption { margin-top: 8px; }
-  @media (max-width: 1100px) { .about { grid-template-columns: 1fr 1fr; } .photo { grid-column: 1 / -1; } }
-  @media (max-width: 640px) { .about { grid-template-columns: 1fr; } }
+  .rejilla { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  figure { margin: 0; }
+  img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3px; background: var(--color-graphite); }
+  figcaption { margin-top: 10px; }
+  h2 { font-size: clamp(2.8rem, 6.6vw, 6.2rem); }
+  .intro { margin: 20px 0 0; max-width: 36rem; font-size: clamp(16px, 1.4vw, 19px); line-height: 1.5; }
+  dl { margin: 28px 0 0; border-top: 1px solid var(--color-line); }
+  dl div { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4px 24px; padding: 14px 0; border-bottom: 1px solid var(--color-line); }
+  dt { font-size: 15px; font-weight: 650; }
+  dd { margin: 0; font-size: 14.5px; color: var(--color-muted); }
+  .testimonios { list-style: none; margin: 48px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px; }
+  blockquote { margin: 0 0 10px; font-size: 18px; }
+  @media (max-width: 767px) {
+    .rejilla { grid-template-columns: minmax(0, 1fr); }
+    figure { order: 2; }
+    img { aspect-ratio: 4 / 3; }
+    dl div { grid-template-columns: 1fr; }
+  }
 </style>

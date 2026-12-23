@@ -3,16 +3,16 @@ import Icon from '../Icon.astro';
 import { hostingCards, xeonLab } from '../../data/hosting';
 import { contactUrls } from '../../config/site';
 
-const saleMessage = `Hola Angside, me interesa comprar el equipo Xeon Lab ($${xeonLab.sale.price}) con el ${xeonLab.sale.systemDiscountPercent} % de descuento en el desarrollo de un sistema (el descuento aplica solo al sistema).`;
-const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURIComponent(saleMessage)}` : '#contacto';
+const saleMessage = `Hola Angsidex, me interesa comprar el equipo Xeon Lab ($${xeonLab.sale.price}) con el ${xeonLab.sale.systemDiscountPercent} % de descuento en el desarrollo de un sistema (el descuento aplica solo al sistema).`;
+const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURIComponent(saleMessage)}` : '/#calculadora';
 ---
 
 <section id="hosting" class="section">
   <div class="container">
     <div class="section-head">
-      <p class="mono label"><b>05</b><span>Hosting</span><span>y servidores</span></p>
+      <p class="mono label"><b>Hosting</b><span>y servidores</span></p>
       <div>
-        <h2 class="h2">También te ayudamos con el hosting.</h2>
+        <h1 class="display title">Hosting e<br /><span class="accent">infraestructura.</span></h1>
         <p class="lead sub">Desarrollamos tu sistema y te ayudamos a encontrar la infraestructura adecuada para mantenerlo funcionando.</p>
       </div>
     </div>
@@ -25,7 +25,7 @@ const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURI
             <p class="t">{h.tagline}</p>
             <ul class="f">{h.features.map((f) => <li><Icon name="check" size={12} />{f}</li>)}</ul>
             <div class="price"><span class="mono">Desde</span><strong>${h.monthly}/mes</strong></div>
-            <a href="#calculadora" class="btn btn-dark" data-pick-hosting={h.id}>{h.cta}</a>
+            <a href={`/?hosting=${h.id}#calculadora`} class="btn btn-dark">{h.cta}</a>
           </li>
         ))}
       </ul>
@@ -51,8 +51,9 @@ const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURI
     </div>
 
     <dialog id="xeon-dialog" class="xdlg" aria-labelledby="xeon-dlg-title">
+      <!-- Fuera de .xdlg-box (que hace scroll en móvil) para que «Cerrar» siga siempre visible -->
+      <button type="button" class="xdlg-close" data-close-xeon aria-label="Cerrar">Cerrar</button>
       <div class="xdlg-box">
-        <button type="button" class="xdlg-close" data-close-xeon aria-label="Cerrar">Cerrar</button>
         <div class="gal">
           <div class="stage">
             {xeonLab.gallery.map((g, i) => (
@@ -96,6 +97,7 @@ const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURI
 </section>
 
 <style>
+  .title { font-size: clamp(2.6rem, 6vw, 5rem); }
   .sub { margin-top: 8px; max-width: 36rem; font-size: 12px; }
   .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr); gap: 12px; align-items: stretch; }
   .vps { list-style: none; margin: 0; padding: 0; align-content: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -146,7 +148,9 @@ const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURI
   .thumbs button[aria-current='true'] { border-color: var(--color-blue); opacity: 1; }
   .thumbs img { width: 100%; height: 100%; object-fit: cover; }
   .play { position: absolute; inset: 0; display: grid; place-items: center; font-size: 14px; color: #fff; background: rgba(0, 0, 0, 0.35); }
-  .xdlg-info { padding: 22px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; }
+  /* Con poca altura (móvil en horizontal) el panel de datos hace scroll en vez de recortarse */
+  .xdlg-info { padding: 22px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; max-height: calc(100dvh - 24px); box-sizing: border-box; overscroll-behavior: contain; }
+  .xdlg-info > * { flex-shrink: 0; }
   .xdlg-info .mono { color: var(--color-steel); }
   .xdlg-info h3 { font-size: 18px; }
   .xdlg-price { margin: 0; display: grid; gap: 2px; font-size: 12.5px; }
@@ -155,10 +159,11 @@ const saleUrl = contactUrls.whatsapp ? `${contactUrls.whatsapp}?text=${encodeURI
   .specs dt { color: var(--color-steel); }
   .specs dd { margin: 0; }
   .xdlg-info .sale-note { margin: 0; font-size: 10.5px; color: var(--color-steel); }
-  .xdlg-close { position: absolute; top: 8px; right: 8px; z-index: 2; min-height: 36px; padding: 0 12px; border: 0; border-radius: 3px; background: rgba(14, 17, 20, 0.78); color: #fff; font-size: 12px; font-weight: 600; }
+  .xdlg-close { position: absolute; top: 8px; right: 8px; z-index: 2; min-height: 36px; padding: 0 12px; border: 1px solid var(--color-graphite); border-radius: 3px; background: rgba(14, 17, 20, 0.94); color: #fff; font-size: 12px; font-weight: 600; }
   .xdlg-close:hover { background: var(--color-graphite); }
   @media (max-width: 720px) {
-    .xdlg-box { grid-template-columns: 1fr; overflow-y: auto; }
+    .xdlg-box { grid-template-columns: 1fr; overflow-y: auto; overscroll-behavior: contain; }
+    .xdlg-info { max-height: none; overflow: visible; }
     .gal { max-height: none; display: block; }
     .slide, .stage { height: auto; }
     .slide img, .slide video { height: auto; max-height: 56dvh; }

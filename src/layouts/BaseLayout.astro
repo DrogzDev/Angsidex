@@ -1,7 +1,8 @@
 ---
 import '../styles/global.css';
 import Navbar from '../components/layout/Navbar.astro';
-import Footer from '../components/layout/Footer.astro';
+import AngsidexFooter from '../components/layout/AngsidexFooter.astro';
+import WhatsAppBubble from '../components/layout/WhatsAppBubble.astro';
 import AdvisorPanel from '../components/advisor/AdvisorPanel.astro';
 import { site } from '../config/site';
 
@@ -10,9 +11,9 @@ interface Props {
   description?: string;
   noindex?: boolean;
 }
-const { title = 'Angside — Soluciones digitales a medida', description = site.description, noindex = false } = Astro.props;
+const { title = 'Angsidex — Soluciones digitales a medida', description = site.description, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, site.url).toString();
-const ogImage = new URL('/media/estudio.webp', site.url).toString();
+const ogImage = new URL('/media/compartir.jpg', site.url).toString();
 ---
 
 <!doctype html>
@@ -40,23 +41,33 @@ const ogImage = new URL('/media/estudio.webp', site.url).toString();
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta property="og:locale" content="es_VE" />
-    <meta property="og:image:width" content="1600" />
-    <meta property="og:image:height" content="1200" />
-    <meta property="og:image:alt" content="Estudio de Angside" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Angsidex: soluciones digitales a medida" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <slot name="head" />
     <script is:inline>
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('js-anim');
+      (function (raiz) {
+        raiz.classList.add('js');
+        // Recorrido 3D de la portada: se decide antes de pintar para que la página no cambie de altura después
+        var c = navigator.connection;
+        if ('WebGL2RenderingContext' in window && !(c && c.saveData) && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          raiz.classList.add('con-3d');
+          // Si el script de la escena no llega (red, bloqueador), se muestra la imagen y se cierra el tramo vacío
+          setTimeout(function () { if (!raiz.dataset.mundo && scrollY < 40) raiz.classList.remove('con-3d'); }, 7000);
+        }
+      })(document.documentElement);
     </script>
   </head>
   <body>
-    <a href="#contenido" class="sr-only">Saltar al contenido</a>
+    <a href="#contenido" class="sr-only skip-link">Saltar al contenido</a>
     <Navbar />
     <main id="contenido"><slot /></main>
-    <Footer />
+    <AngsidexFooter />
+    <WhatsAppBubble />
     <AdvisorPanel />
     <script>
       import '../scripts/motion';

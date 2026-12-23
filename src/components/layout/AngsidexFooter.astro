@@ -1,0 +1,137 @@
+---
+/** Pie único del sitio: ANGSIDEX bajo el Ávila de Caracas. Los trazos salen de tools/avila.py. */
+import Logo from '../Logo.astro';
+import { cresta, filas, hotel, letras, lienzo, pie } from '../../config/avila';
+import { contactUrls } from '../../config/site';
+import { waLink, waMessages } from '../../lib/whatsapp';
+
+const enlaces = [
+  { texto: 'Instagram', href: contactUrls.instagram },
+  { texto: 'TikTok', href: contactUrls.tiktok },
+  { texto: 'WhatsApp', href: waLink(waMessages.pie) },
+  { texto: 'Email', href: contactUrls.email },
+].filter((e): e is { texto: string; href: string } => !!e.href);
+const home = Astro.url.pathname === '/' ? '' : '/';
+const { ancho, alto } = lienzo;
+// Todo lo que queda por encima del pie del cerro
+const sobrePie = `${pie}L${ancho} -400L0 -400Z`;
+---
+
+<footer class="pie" id="contacto">
+  <div class="avila" data-avila>
+    <svg viewBox={`0 0 ${ancho} ${alto}`} role="img" aria-label="ANGSIDEX bajo la silueta del Ávila, con el Hotel Humboldt en la cima">
+      <defs>
+        <clipPath id="avila-cerro"><path d={sobrePie} /></clipPath>
+        <!-- El cerro tapa el borde de las letras. La máscara está quieta: son las letras las que se mueven detrás -->
+        <mask id="avila-mascara" maskUnits="userSpaceOnUse" x="-20" y="-400" width={ancho + 40} height={alto + 420}>
+          <rect x="-20" y="-400" width={ancho + 40} height={alto + 420} fill="#fff" />
+          <path d={sobrePie} fill="#000" />
+        </mask>
+      </defs>
+      <g class="monte">
+        <g class="hotel" transform={`translate(${hotel.x} ${hotel.y})`}>
+          <!-- Torre cilíndrica con su mirador y mástil; a un lado, los salones de techo bajo, y al otro, las antenas -->
+          <path d="M-5.5 4V-25h11V4zM-3.5 -25v-3.4h7v3.4zM-.55 -28.4V-42h1.1v13.6z" />
+          <path d="M-39 7V-4.6h29V7zM10.5 8V-9h.9V8zM15.5 10V-6h.9V10z" />
+          <path class="pisos" d="M-37 -1.6h25" />
+          <path class="pisos" d="M-5.5 -21h11M-5.5 -17h11M-5.5 -13h11M-5.5 -9h11M-5.5 -5h11" />
+        </g>
+        <path class="cerro" d={`${cresta}L${ancho} ${alto}L0 ${alto}Z`} />
+        <g class="lomas" clip-path="url(#avila-cerro)">{filas.map((d) => <path d={d} />)}</g>
+        <path class="cresta" d={cresta} pathLength="1" />
+      </g>
+      <g class="letras" mask="url(#avila-mascara)">{letras.map((d) => <path d={d} data-letra />)}</g>
+    </svg>
+  </div>
+
+  <div class="container fila">
+    <a href={`${home}#inicio`} class="marca" aria-label="Angsidex, inicio"><Logo height={22} /></a>
+    <p>Caracas, Venezuela</p>
+    <nav aria-label="Redes y contacto">
+      {enlaces.map((e) => <a href={e.href} target={e.href.startsWith('mailto:') ? undefined : '_blank'} rel="noopener">{e.texto}</a>)}
+    </nav>
+    <p class="fin">© {new Date().getFullYear()} Angsidex <a href="/hosting">Hosting</a> <a href="/privacidad">Privacidad</a></p>
+  </div>
+</footer>
+
+<script>
+  /** Cada letra se deja atraer por el cursor según lo cerca que esté; al salir vuelve a su sitio. El cerro no se mueve. */
+  async function animar(caja: HTMLElement) {
+    const { gsap } = await import('gsap');
+    const svg = caja.querySelector('svg')!;
+    // getBBox ignora la transformación: siempre es el centro en reposo, en unidades del dibujo
+    const letras = [...svg.querySelectorAll<SVGPathElement>('[data-letra]')].map((el) => {
+      const b = el.getBBox();
+      return { el, x: b.x + b.width / 2, y: b.y + b.height / 2 };
+    });
+    const RADIO = 270;
+
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const mueve = letras.map(({ el, x, y }) => {
+        gsap.set(el, { svgOrigin: `${x} ${y}` });
+        const a = (p: string) => gsap.quickTo(el, p, { duration: 0.7, ease: 'power3.out' });
+        return { x: a('x'), y: a('y'), rotation: a('rotation') };
+      });
+      const mover = (e: PointerEvent) => {
+        const c = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+        letras.forEach((l, i) => {
+          const dx = (c.x - l.x) / RADIO;
+          const dy = (c.y - l.y) / RADIO;
+          const cerca = Math.max(1 - dx * dx - dy * dy, 0) ** 2;
+          mueve[i].x(dx * cerca * 20);
+          mueve[i].y(dy * cerca * 40);
+          mueve[i].rotation(dx * cerca * 8);
+        });
+      };
+      const soltar = () => mueve.forEach((m) => { m.x(0); m.y(0); m.rotation(0); });
+      const alzar = (e: PointerEvent) => { if (e.pointerType !== 'mouse') soltar(); };
+      const oyentes = { pointerdown: mover, pointermove: mover, pointerleave: soltar, pointercancel: soltar, pointerup: alzar };
+      for (const [n, f] of Object.entries(oyentes)) caja.addEventListener(n, f as EventListener);
+      return () => { for (const [n, f] of Object.entries(oyentes)) caja.removeEventListener(n, f as EventListener); };
+    });
+  }
+
+  const caja = document.querySelector<HTMLElement>('[data-avila]')!;
+  // GSAP se descarga cuando el pie está por aparecer; el perfil se dibuja cuando ya se ve
+  new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); void animar(caja); } }, { rootMargin: '600px' }).observe(caja);
+  new IntersectionObserver((v, o) => { if (v[0].isIntersecting) { o.disconnect(); caja.classList.add('visto'); } }, { threshold: 0.25 }).observe(caja);
+</script>
+
+<style>
+  .pie { border-top: 1px solid var(--color-line); overflow: clip; background: var(--color-bg); }
+  .avila { padding-top: clamp(28px, 4vw, 56px); touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+  .avila svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .letras { fill: var(--color-charcoal); }
+  .cerro { fill: var(--color-bg); }
+  .hotel { fill: var(--color-blue-ink); }
+  .pisos { stroke: var(--color-bg); stroke-width: .8; fill: none; }
+  .cresta, .lomas { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .cresta { stroke: var(--color-blue-ink); stroke-width: 2.25; }
+  .lomas { stroke: #9dbff5; stroke-width: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html.js) .cresta { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+    :global(html.js) .lomas, :global(html.js) .hotel { opacity: 0; transition: opacity .6s .9s; }
+    :global(html.js) .visto .cresta { stroke-dashoffset: 0; transition: stroke-dashoffset 1.5s cubic-bezier(.65, 0, .35, 1); }
+    :global(html.js) .visto .lomas, :global(html.js) .visto .hotel { opacity: 1; }
+  }
+
+  .fila { display: flex; align-items: center; gap: 4px 32px; padding-block: 14px; font-size: 14px; }
+  .fila p { margin: 0; }
+  nav { display: flex; gap: 24px; margin-inline: auto; }
+  .fila a { display: inline-flex; align-items: center; min-height: 44px; }
+  nav a, .fin a { font-weight: 550; }
+  .fin a { margin-left: 16px; }
+  @media (hover: hover) { nav a:hover, .fin a:hover { text-decoration: underline; text-decoration-color: var(--color-blue); text-underline-offset: 5px; } }
+
+  /* Al final de la página las burbujas de WhatsApp y del asesor no deben tapar los enlaces */
+  .fila { padding-bottom: calc(80px + env(safe-area-inset-bottom)); }
+
+  @media (max-width: 900px) {
+    .fila { flex-wrap: wrap; justify-content: space-between; }
+    nav { order: 3; width: 100%; margin: 0; justify-content: space-between; gap: 8px; }
+    .fin { order: 4; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+    /* En pantallas angostas el cerro se acerca a la zona entre el Humboldt y la Silla, para que se reconozca */
+    .monte { transform: translate(-440px, -170px) scale(1.75); }
+    .avila { padding-top: 58px; }
+  }
+</style>

@@ -6,12 +6,9 @@ import AdvisorCta from '../advisor/AdvisorCta.astro';
 
 <section id="calculadora" class="section">
   <div class="container">
-    <div class="section-head">
-      <p class="mono label"><b>04</b><span>Calculadora</span><span>Tu presupuesto</span></p>
-      <div>
-        <h2 class="h2">Configura tu proyecto<br />y obtén un estimado al instante.</h2>
-        <p class="lead sub">Selecciona los módulos que necesitas y adapta el proyecto a tu negocio. Los precios son estimados y pueden variar según la complejidad.</p>
-      </div>
+    <div class="cabeza">
+      <h2 class="display">Calcula tu<br /><span class="accent">presupuesto.</span></h2>
+      <p class="lead">Elige el tipo de proyecto y los módulos que necesitas. El resumen se actualiza al instante; los precios son estimados y pueden variar según la complejidad.</p>
     </div>
     <AdvisorCta />
     <QuoteCalculator />
@@ -20,5 +17,8 @@ import AdvisorCta from '../advisor/AdvisorCta.astro';
 </section>
 
 <style>
-  .sub { margin-top: 8px; max-width: 40rem; font-size: 12px; }
+  .cabeza { display: grid; grid-template-columns: 1fr minmax(0, 24rem); align-items: end; gap: 16px 40px; margin-bottom: clamp(20px, 3vw, 36px); }
+  h2 { font-size: clamp(2.8rem, 7vw, 6.6rem); }
+  .lead { font-size: 15px; padding-bottom: 8px; }
+  @media (max-width: 1023px) { .cabeza { grid-template-columns: 1fr; } }
 </style>

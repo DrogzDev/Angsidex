@@ -21,7 +21,7 @@ export const hostingCards: readonly (HostingCard & { monthly: number })[] = [
     id: 'vps-basico',
     name: 'VPS básico',
     tagline: 'Para sitios y sistemas pequeños.',
-    features: ['Administrado por Angside', 'Despliegue de tu proyecto', 'Recursos definidos en la propuesta'],
+    features: ['Administrado por Angsidex', 'Despliegue de tu proyecto', 'Recursos definidos en la propuesta'],
     cta: 'Solicitar',
     monthly: monthly('vps-basico'),
   },
@@ -29,7 +29,7 @@ export const hostingCards: readonly (HostingCard & { monthly: number })[] = [
     id: 'vps-superior',
     name: 'VPS superior',
     tagline: 'Para proyectos con más carga o varios servicios.',
-    features: ['Administrado por Angside', 'Más recursos que el básico', 'Recursos definidos en la propuesta'],
+    features: ['Administrado por Angsidex', 'Más recursos que el básico', 'Recursos definidos en la propuesta'],
     cta: 'Solicitar',
     monthly: monthly('vps-superior'),
   },
@@ -37,7 +37,7 @@ export const hostingCards: readonly (HostingCard & { monthly: number })[] = [
 
 export const xeonLab = {
   id: 'xeon' as HostingId,
-  name: 'Angside Xeon Lab',
+  name: 'Angsidex Xeon Lab',
   tagline: 'Servicio sujeto a evaluación y disponibilidad.',
   features: ['Plataforma Xeon', '16 GB de RAM', 'Alojamiento de aplicaciones y procesos', 'Configuraciones personalizadas'],
   monthly: monthly('xeon'),
@@ -58,7 +58,7 @@ export const xeonLab = {
     { label: 'Memoria RAM', value: '16 GB DDR4 a 2133 MHz' },
     { label: 'Almacenamiento', value: 'SSD M.2 de 500 GB' },
   ],
-  image: { src: '/media/xeon-lab.webp', alt: 'Equipo Angside Xeon Lab con iluminación azul, visto por el panel de cristal', width: 650, height: 795 },
+  image: { src: '/media/xeon-lab.webp', alt: 'Equipo Angsidex Xeon Lab con iluminación azul, visto por el panel de cristal', width: 650, height: 795 },
   /** Galería del popup: foto y videos del equipo (archivos optimizados en public/media). */
   gallery: [
     { type: 'image' as const, src: '/media/xeon-lab.webp', poster: '/media/xeon-lab.webp', label: 'Foto del equipo', width: 650, height: 795 },

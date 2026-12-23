@@ -321,7 +321,7 @@ function init(root: HTMLElement) {
         await requestContact(session.session_id, session.token, 'Solicitud desde una tarjeta de propuesta', card.id);
         button.textContent = 'Propuesta solicitada ✓';
         markContactSent();
-        addMessage('notice', `Registramos tu solicitud de la propuesta ${card.name}. El equipo de Angside te contactará para continuar.`);
+        addMessage('notice', `Registramos tu solicitud de la propuesta ${card.name}. El equipo de Angsidex te contactará para continuar.`);
       } catch (err) {
         button.disabled = false;
         addMessage('notice', err instanceof ApiError ? err.message : 'No pudimos registrar tu solicitud. Inténtalo de nuevo.');
@@ -442,7 +442,7 @@ function init(root: HTMLElement) {
     try {
       await requestContact(session.session_id, session.token, 'Solicitud desde el botón del asistente');
       markContactSent();
-      addMessage('notice', 'Listo, registramos tu solicitud. El equipo de Angside te contactará con una propuesta personalizada.');
+      addMessage('notice', 'Listo, registramos tu solicitud. El equipo de Angsidex te contactará con una propuesta personalizada.');
     } catch (err) {
       contactBtn.disabled = false;
       addMessage('notice', err instanceof ApiError ? err.message : 'No pudimos registrar tu solicitud. Inténtalo de nuevo.');

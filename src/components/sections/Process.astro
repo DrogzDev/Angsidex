@@ -1,0 +1,112 @@
+---
+const pasos = [
+  { t: 'Conocemos tu negocio', d: 'Nos cuentas tu idea, tus necesidades y los problemas que quieres resolver.' },
+  { t: 'Definimos el proyecto', d: 'Preparamos una propuesta con las funcionalidades, el presupuesto, los plazos y las condiciones del servicio.' },
+  { t: 'Diseñamos la experiencia', d: 'Definimos la estructura y el diseño de tu proyecto para que puedas revisarlo antes del desarrollo.' },
+  { t: 'Desarrollamos y probamos', d: 'Construimos las funcionalidades acordadas, compartimos avances y realizamos pruebas antes de la entrega.' },
+  { t: 'Publicamos y entregamos', d: 'Ponemos en marcha tu proyecto, entregamos los accesos acordados y te ofrecemos opciones de soporte.' },
+];
+---
+
+<section id="como-trabajamos" class="section" aria-labelledby="proceso-title">
+  <div class="container rejilla" data-proceso>
+    <div class="fijo">
+      <h2 id="proceso-title" class="display">De la idea<br /><span class="accent">al lanzamiento.</span></h2>
+
+      <!-- Un mismo documento que avanza con los pasos: conversación, propuesta, diseño, código y sitio publicado -->
+      <svg class="visual" viewBox="0 0 440 300" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <g data-visual="0" class="ver">
+          <path d="M20 30h210v64H56l-36 26z" fill="#fff" /><path d="M42 54h150M42 72h96" opacity=".5" />
+          <path d="M270 112H96v54h142l32 24z" fill="#3a86ff" stroke="none" transform="translate(-20 14)" /><path d="M98 146h120M98 162h70" stroke="#fff" />
+          <rect x="280" y="60" width="136" height="180" fill="#fff" /><path d="M298 84h70" stroke-width="6" />
+          <path d="m298 112 5 5 9-11M298 140l5 5 9-11M298 168l5 5 9-11" stroke="#3a86ff" stroke-width="2.2" /><path d="M322 113h74M322 141h58M322 169h68M322 197h44" opacity=".5" /><rect x="298" y="191" width="12" height="12" />
+        </g>
+        <g data-visual="1">
+          <rect x="110" y="14" width="220" height="272" fill="#fff" /><path d="M134 44h110" stroke-width="8" /><path d="M134 64h70" opacity=".5" />
+          <path d="M134 96h118M134 118h96M134 140h128M134 162h84" opacity=".5" /><path d="M282 96h24M282 118h24M282 140h24M282 162h24" />
+          <path d="M134 184h172" /><path d="M134 208h60M262 208h44" stroke-width="6" /><rect x="134" y="236" width="76" height="26" fill="#3a86ff" stroke="none" /><path d="M236 256c10-22 16-22 14-6s12 4 18-4 10 6 38 2" />
+        </g>
+        <g data-visual="2">
+          <rect x="30" y="20" width="380" height="260" fill="#fff" /><path d="M30 48h380" />
+          <g stroke-dasharray="5 5"><rect x="54" y="72" width="170" height="26" /><rect x="54" y="108" width="120" height="14" /><rect x="54" y="138" width="74" height="24" stroke="#3a86ff" /><rect x="248" y="72" width="138" height="90" /><path d="m248 72 138 90M386 72l-138 90" opacity=".4" /><rect x="54" y="188" width="102" height="66" /><rect x="169" y="188" width="102" height="66" /><rect x="284" y="188" width="102" height="66" /></g>
+          <path d="m120 154 0 26 7-7 5 11 5-2-5-11h9z" fill="#0e1114" stroke="#fff" />
+        </g>
+        <g data-visual="3">
+          <rect x="20" y="40" width="250" height="210" fill="#0e1114" stroke="none" />
+          <g stroke-width="5"><path d="M40 68h40M88 68h64M56 90h28M56 112h70M72 134h48M56 178h36M40 200h22" stroke="#8c949d" /><path d="M92 90h84M134 112h44M72 156h96" stroke="#3a86ff" /><path d="M128 134h76M100 178h58" stroke="#fff" /></g>
+          <rect x="216" y="76" width="204" height="150" fill="#fff" /><path d="M216 96h204" /><path d="M234 118h70" stroke-width="6" /><rect x="234" y="136" width="78" height="70" /><path d="M326 142h76M326 156h54" opacity=".5" /><rect x="326" y="180" width="58" height="22" fill="#3a86ff" stroke="none" />
+        </g>
+        <g data-visual="4">
+          <rect x="30" y="20" width="380" height="260" fill="#fff" /><path d="M30 48h380" /><rect x="120" y="28" width="200" height="12" /><path d="M46 34h1M56 34h1M66 34h1" stroke-width="4" stroke-linecap="round" />
+          <path d="M56 88h150M56 116h112" stroke-width="16" /><path d="M56 146h132M56 158h100" opacity=".5" /><rect x="56" y="178" width="92" height="28" fill="#0e1114" stroke="none" />
+          <rect x="244" y="72" width="142" height="134" fill="#3a86ff" stroke="none" /><path d="m278 176 26-52c4-8 14-8 18 0l18 34" stroke="#fff" stroke-width="10" /><path d="m342 146 14 18-14 18" stroke="#fff" stroke-width="8" />
+          <path d="M56 232h330M56 252h210" opacity=".35" />
+        </g>
+      </svg>
+    </div>
+
+    <ol class="pasos">
+      {pasos.map((p, i) => (
+        <li class:list={['paso', { activo: i === 0 }]} data-paso>
+          <span class="display num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h3>{p.t}</h3>
+            <p>{p.d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .rejilla { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 7vw, 110px); }
+  .fijo { position: sticky; top: calc(var(--nav-h) + 40px); align-self: start; }
+  h2 { font-size: clamp(2.8rem, 5.7vw, 5.6rem); }
+  .visual { width: min(100%, 460px); height: auto; margin-top: clamp(24px, 4vh, 48px); }
+  .visual g[data-visual] { opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .6s cubic-bezier(.23, 1, .32, 1); }
+  .visual g[data-visual].ver { opacity: 1; transform: none; transition-delay: .1s; }
+
+  .pasos { position: relative; list-style: none; margin: 0; padding: 0; }
+  .pasos::before, .pasos::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--color-line); }
+  .pasos::after { background: var(--color-blue); transform: scaleY(var(--avance, 0)); transform-origin: top; }
+  .paso { display: grid; grid-template-columns: 84px 1fr; gap: 8px; padding: clamp(28px, 7.5vh, 68px) 0 clamp(28px, 7.5vh, 68px) 32px; }
+  .num { font-size: 3.4rem; color: var(--color-charcoal); transition: color .25s; }
+  .activo .num { color: var(--color-blue); }
+  h3 { margin: 4px 0 8px; font-size: clamp(20px, 2vw, 26px); font-weight: 650; letter-spacing: -.02em; line-height: 1.2; }
+  .paso p { margin: 0; max-width: 27rem; font-size: 16px; line-height: 1.55; color: var(--color-muted); }
+
+  @media (max-width: 1023px) {
+    .rejilla { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+    .fijo { position: static; }
+    .visual { display: none; }
+    .paso { grid-template-columns: 56px 1fr; padding: 20px 0 20px 20px; }
+    .num { font-size: 2.3rem; }
+    .paso p { font-size: 15px; }
+  }
+  /* Escena por pasos (src/scripts/motion.ts añade la clase): el contenido se queda quieto en pantalla mientras se
+     recorren los cinco pasos. Es sticky, no pin: la rueda y las anclas funcionan como siempre.
+     Con el teléfono en horizontal no cabe y vuelve la lista. */
+  @media (orientation: portrait), (min-height: 501px) {
+    :global(html.por-pasos) section { padding-block: 0; height: calc(100svh + 260vh); }
+    :global(html.por-pasos) .rejilla { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); align-items: center; box-sizing: border-box; }
+    :global(html.por-pasos) .fijo { position: static; align-self: center; }
+    :global(html.por-pasos) .paso { padding-block: clamp(12px, 2.3svh, 26px); }
+    :global(html.por-pasos) .num { transition: color .4s, opacity .4s; }
+    :global(html.por-pasos) .paso:not(.visto) .num { opacity: .16; }
+    :global(html.por-pasos) .paso > div { transition: opacity .3s; }
+    :global(html.por-pasos) .paso:not(.visto) > div { opacity: 0; }
+
+    @media (max-width: 1023px) {
+      :global(html.por-pasos) section { height: calc(100svh + 230vh); }
+      :global(html.por-pasos) .rejilla { align-content: center; align-items: start; gap: clamp(16px, 3svh, 32px); padding-bottom: 76px; }
+      :global(html.por-pasos) .visual { display: block; width: min(100%, 48svh); margin-top: clamp(14px, 2.6svh, 28px); }
+      /* Un paso a la vez, en el mismo lugar */
+      :global(html.por-pasos) .pasos { display: grid; }
+      :global(html.por-pasos) .paso { grid-area: 1 / 1; align-items: start; }
+      :global(html.por-pasos) .paso .num { transition: opacity .25s; }
+      :global(html.por-pasos) .paso:not(.activo) .num, :global(html.por-pasos) .paso:not(.activo) > div { opacity: 0; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .visual g[data-visual] { transition: none; transform: none; } }
+</style>

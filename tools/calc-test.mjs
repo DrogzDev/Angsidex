@@ -77,7 +77,7 @@ ok('reiniciar', (await txt('#out-dev')).includes('$0'));
 await p.goto(url, { waitUntil: 'networkidle' });
 await p.evaluate(() => localStorage.clear());
 await p.reload({ waitUntil: 'networkidle' });
-await p.click('[data-service="sistema"]');
+await p.click('#proyectos .activo [data-service="sistema"]');
 ok('servicio preselecciona base', (await p.locator('#out-dev').innerText()).includes('$650'));
 
 // Pago en dos partes + facturación (costo mensual fijo)

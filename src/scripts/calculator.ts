@@ -23,6 +23,7 @@ import {
 } from '../lib/quote-engine';
 import { cadenceText, modeLabel, type PaymentBreakdown } from '../lib/payment-plans';
 import { fetchCommercialConfig, newQuoteReference, registerQuote } from '../lib/commercial-config';
+import { PRESELECT_PARAMS, preselect } from '../lib/preselect';
 import { buildWhatsAppUrl } from '../lib/whatsapp';
 
 const STORAGE_KEY = 'angside.quote.v1';
@@ -60,6 +61,16 @@ function init(root: HTMLElement) {
   const fromUrl = decodeState(location.search);
   let state: QuoteState = fromUrl.baseId ? fromUrl : load();
   let activeTab: CategoryId = categories[0].id;
+
+  // Enlaces de servicios y de /hosting: se suman a lo guardado y salen de la URL, para no reaplicarse al recargar
+  const preset = preselect(state, location.search);
+  if (preset !== state) {
+    state = preset;
+    safeStorage.set(encodeState(state));
+    const u = new URL(location.href);
+    PRESELECT_PARAMS.forEach((k) => u.searchParams.delete(k));
+    history.replaceState(history.state, '', u);
+  }
 
   function load(): QuoteState {
     const raw = safeStorage.get();
@@ -313,7 +324,20 @@ function init(root: HTMLElement) {
     setText($('#bar-dev'), devText);
     setText($('#bar-mon'), `+ ${formatUSD(q.monthlyTotal).replace(' USD', '')}/mes`);
     bar.dataset.hasBase = String(hasBase);
+    renderBarDetail(q, pay);
     updateBar();
+  }
+
+  // Desplegable de la barra móvil: las mismas líneas y pagos del resumen, en corto
+  function renderBarDetail(q: Quote, pay: PaymentBreakdown | null) {
+    const from = q.developmentFrom ? 'Desde ' : '';
+    $('#bar-lines').replaceChildren(
+      ...q.lines.map((l) => li(l.label, `${l.from ? 'desde ' : ''}${formatUSD(l.price)}`)),
+      ...(pay
+        ? [li(pay.kind === 'cash' ? 'Pago de contado' : `Plan a ${pay.termMonths} meses`, `${from}${formatCents(pay.totalCents)}`, 'corte')]
+        : [li('Para arrancar', `${from}${formatUSD(q.payments.start)}`, 'corte'), li('Al culminar', `${from}${formatUSD(q.payments.delivery)}`)]),
+      li('Mensual, aparte', `${q.monthlyFrom ? 'Desde ' : ''}${formatUSD(q.monthlyTotal)}/mes`, 'corte'),
+    );
   }
 
   // --- Modalidades de pago ---
@@ -458,8 +482,24 @@ function init(root: HTMLElement) {
     const r = summary.getBoundingClientRect();
     const summaryVisible = r.top < innerHeight && r.bottom > 0;
     bar.hidden = !(mq.matches && inView && bar.dataset.hasBase === 'true' && !summaryVisible);
+    if (bar.hidden) openBar(false);
   }
+  function openBar(open: boolean) {
+    $('#bar-toggle').setAttribute('aria-expanded', String(open));
+    $('#bar-panel').hidden = !open;
+  }
+  $('#bar-toggle').addEventListener('click', () => openBar($('#bar-panel').hidden !== false));
+  $('#mbar').addEventListener('keydown', (e) => {
+    if ((e as KeyboardEvent).key !== 'Escape' || $('#bar-panel').hidden) return;
+    openBar(false);
+    $('#bar-toggle').focus();
+  });
   new IntersectionObserver((es) => { inView = es[0].isIntersecting; updateBar(); }, { threshold: 0 }).observe(root);
+  // Altura real de la barra para la burbuja del asesor (ver AdvisorPanel.astro)
+  const barEl = $('#mbar');
+  new ResizeObserver(() => {
+    if (!barEl.hidden) document.documentElement.style.setProperty('--mbar-h', `${barEl.offsetHeight}px`);
+  }).observe(barEl);
   addEventListener('scroll', updateBar, { passive: true });
   mq.addEventListener('change', updateBar);
 

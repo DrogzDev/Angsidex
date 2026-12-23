@@ -1,0 +1,48 @@
+---
+/**
+ * Hero → «Lo que construimos» → Proyectos, sobre un único canvas.
+ * No hay pin ni se toca la rueda: el canvas es sticky y la página se desplaza con normalidad.
+ * El recorrido extra (.tramo) solo existe con la clase html.con-3d (BaseLayout la pone antes de pintar); sin ella la página sigue de largo del hero a los proyectos.
+ */
+import Hero from './Hero.astro';
+import Projects from './Projects.astro';
+import { publishedProjects } from '../../data/projects';
+---
+
+<div class="mundo" data-mundo data-captura={publishedProjects[0]?.image}>
+  <div class="capa">
+    <canvas data-lienzo aria-hidden="true"></canvas>
+    <div class="container rotulo" data-rotulo>
+      <p class="display">Lo que<br /><span class="accent">construimos.</span></p>
+    </div>
+  </div>
+  <Hero />
+  <div class="tramo" aria-hidden="true"></div>
+  <Projects />
+</div>
+
+<script>
+  import '../../scripts/mundo';
+</script>
+
+<style>
+  .mundo { position: relative; }
+  .capa { display: none; }
+  .tramo { height: 0; }
+  :global(html.con-3d) .capa {
+    display: block; position: sticky; top: 0; z-index: 0; height: 100vh; height: 100lvh; margin-bottom: -100vh; margin-bottom: -100lvh;
+    overflow: clip; pointer-events: none;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  :global(html.con-3d) .tramo { height: 150vh; }
+  .mundo > :global(section) { position: relative; z-index: 1; }
+
+  .rotulo { position: absolute; inset: 0; display: flex; align-items: center; visibility: hidden; opacity: 0; }
+  .rotulo p { font-size: clamp(3.4rem, 9.4vw, 10rem); }
+
+  @media (max-width: 1023px) {
+    :global(html.con-3d) .tramo { height: 95vh; }
+    .rotulo { align-items: flex-start; padding-top: calc(var(--nav-h) + 6vh); }
+    .rotulo p { font-size: clamp(3.2rem, 16vw, 7rem); }
+  }
+</style>

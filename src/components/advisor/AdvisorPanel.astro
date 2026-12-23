@@ -34,7 +34,7 @@ const starts = [
     <section class="adv-panel" role="dialog" aria-modal="true" aria-labelledby="adv-title" tabindex="-1">
       <header class="adv-head">
         <div>
-          <p class="mono">Angside AI Advisor</p>
+          <p class="mono">Asesor IA de Angsidex</p>
           <h2 id="adv-title">Cuéntanos qué necesita tu negocio</h2>
         </div>
         <button type="button" class="adv-x" data-adv-close aria-label="Cerrar asistente"><Icon name="x" size={20} /></button>
@@ -150,7 +150,7 @@ const starts = [
         <div id="adv-chat" hidden>
           <div class="adv-log" id="adv-log" role="log" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
           <div class="adv-tools">
-            <button type="button" class="adv-link" id="adv-contact"><Icon name="phone-call" size={14} /> Quiero que Angside me contacte</button>
+            <button type="button" class="adv-link" id="adv-contact"><Icon name="phone-call" size={14} /> Quiero que Angsidex me contacte</button>
             <span class="mono" id="adv-remaining"></span>
           </div>
           <form class="adv-composer" id="adv-composer">
@@ -323,8 +323,11 @@ const starts = [
   .adv-bubble small { font-size: 10.5px; color: var(--color-mist); }
   .adv-bubble .ico { flex: none; }
   html.adv-lock .adv-bubble { display: none; }
-  /* En móvil, sube sobre la barra fija del cotizador cuando está visible */
-  html:has(#mbar:not([hidden])) .adv-bubble { bottom: calc(84px + env(safe-area-inset-bottom)); }
+  html.bajando .adv-bubble { width: 48px; padding: 0; justify-content: center; box-sizing: border-box; }
+  html.bajando .adv-bubble span { display: none; }
+  /* En móvil, sube sobre la barra fija del cotizador cuando está visible. --mbar-h es su altura real
+     (calculator.ts): crece con texto ampliado o safe area. Sin JS medido, 68 px de barra + 16 px de aire. */
+  html:has(#mbar:not([hidden])) .adv-bubble { bottom: calc(var(--mbar-h, calc(68px + env(safe-area-inset-bottom))) + 16px); }
   @media (max-width: 767px) {
     .adv-bubble { padding: 0 14px; }
     .adv-bubble small { display: none; }

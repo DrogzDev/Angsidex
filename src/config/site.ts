@@ -3,9 +3,9 @@
  * mientras sean null, los enlaces correspondientes se muestran desactivados.
  */
 export const site = {
-  name: 'Angside',
-  /** El dominio y las redes usan "Angsidex": se declara como nombre alternativo para que buscadores no los separen. */
-  alternateName: 'Angsidex',
+  name: 'Angsidex',
+  /** Nombre anterior: se declara como alternativo para que los buscadores no los separen. */
+  alternateName: 'Angside',
   /** Dominio público (se usa en canonical, sitemap y Open Graph). */
   url: 'https://angsidex.com',
   description:

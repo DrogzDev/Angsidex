@@ -1,15 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Hero from '../components/sections/Hero.astro';
-import Services from '../components/sections/Services.astro';
+import Mundo from '../components/sections/Mundo.astro';
+import Process from '../components/sections/Process.astro';
 import About from '../components/sections/About.astro';
-import Clients from '../components/sections/Clients.astro';
-import Projects from '../components/sections/Projects.astro';
-import CalculatorSection from '../components/sections/CalculatorSection.astro';
-import Hosting from '../components/sections/Hosting.astro';
-import Pricing from '../components/sections/Pricing.astro';
 import Faq from '../components/sections/Faq.astro';
-import Contact from '../components/sections/Contact.astro';
+import CalculatorSection from '../components/sections/CalculatorSection.astro';
 import { faqs } from '../data/faq';
 import { services } from '../data/services';
 import { site, contactUrls } from '../config/site';
@@ -28,7 +23,7 @@ const businessLd = {
   alternateName: site.alternateName,
   url: site.url,
   logo: `${site.url}/brand/isotipo_light_transparente_2048.svg`,
-  image: `${site.url}/media/estudio.webp`,
+  image: `${site.url}/media/compartir.jpg`,
   description: site.description,
   areaServed: { '@type': 'Country', name: 'Venezuela' },
   priceRange: '$$',
@@ -62,20 +57,21 @@ const siteLd = {
 ---
 
 <BaseLayout
-  title="Angsidex (Angside) — Desarrollo de páginas web, tiendas online y sistemas en Venezuela"
-  description="Angsidex es el estudio de desarrollo Angside: diseñamos páginas web, tiendas online, sistemas a medida y automatizaciones en Venezuela. Cotiza con IA o con nuestra calculadora y recibe un estimado al instante, desde $120 USD."
+  title="Angsidex — Desarrollo de páginas web, tiendas online y sistemas en Venezuela"
+  description="Desarrollamos páginas web, tiendas online, sistemas a medida, automatizaciones y tarjetas NFC para negocios en Venezuela. Cotiza con IA o con nuestra calculadora y recibe un estimado al instante."
 >
   <script type="application/ld+json" set:html={JSON.stringify(businessLd)} slot="head" />
   <script type="application/ld+json" set:html={JSON.stringify(siteLd)} slot="head" />
   <script type="application/ld+json" set:html={JSON.stringify(faqLd)} slot="head" />
-  <Hero />
-  <Services />
+  <Mundo />
+  <Process />
   <About />
-  <Clients />
-  <Projects />
-  <CalculatorSection />
-  <Hosting />
-  <Pricing />
   <Faq />
-  <Contact />
+  <CalculatorSection />
+  <script is:inline>
+    // El hosting tiene su propia página; los enlaces antiguos apuntaban a la portada
+    if (location.hash === '#hosting') location.replace('/hosting');
+    // La sección de servicios y precios ya no está: los precios se ven en la calculadora
+    if (location.hash === '#servicios' || location.hash === '#precios') location.replace('#calculadora');
+  </script>
 </BaseLayout>

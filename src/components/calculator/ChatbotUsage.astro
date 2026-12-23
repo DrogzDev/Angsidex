@@ -7,7 +7,7 @@ const tiers = defaultCommercialConfig.chatbot.tiers;
 ---
 
 <section aria-labelledby="sai" id="chatbot-step" hidden>
-  <h3 id="sai" class="step"><span class="mono">IA</span> Chatbot con IA · consumo estimado</h3>
+  <h3 id="sai" class="step"><span class="mono paso"></span> Chatbot con IA · consumo estimado</h3>
   <p class="hint"><strong>Implementación: desde $100.</strong> <strong>Consumo de inteligencia artificial: variable según uso.</strong></p>
   <p class="hint">{paymentCopy.usageDisclaimer}</p>
 
@@ -58,34 +58,34 @@ const tiers = defaultCommercialConfig.chatbot.tiers;
 
 <style>
   #chatbot-step[hidden] { display: none; }
-  .step { margin: 0 0 10px; font-size: 14px; font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
+  .step { margin: 0 0 14px; font-size: 19px; letter-spacing: -.01em; font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
   .step .mono { color: var(--color-blue-ink); }
-  .hint { margin: 0 0 8px; font-size: 11.5px; color: var(--color-muted); line-height: 1.45; }
+  .hint { margin: 0 0 8px; font-size: 13px; color: var(--color-muted); line-height: 1.45; }
   .tiers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
   .host {
     background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 3px; text-align: left;
-    padding: 11px 12px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; min-height: 44px;
+    padding: 14px; display: flex; flex-direction: column; gap: 4px; box-sizing: border-box; min-height: 44px;
     transition: border-color .2s, background-color .2s;
   }
   .host:hover { border-color: var(--color-charcoal); }
   .host[aria-checked='true'] { border-color: var(--color-blue); background: #eaf1ff; }
   .host[aria-checked='true'] .n { color: var(--color-blue-ink); }
-  .n { font-size: 11.5px; font-weight: 600; }
-  .p { font-size: 11.5px; color: var(--color-muted); }
-  .custom { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 11.5px; }
+  .n { font-size: 13px; font-weight: 600; }
+  .p { font-size: 13px; color: var(--color-muted); }
+  .custom { margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
   .custom[hidden] { display: none; }
   .custom input { min-height: 40px; width: 140px; padding: 0 10px; border: 1px solid var(--color-line); border-radius: 3px; font: inherit; background: #fff; }
   .custom input:focus-visible { outline: 2px solid var(--color-blue); outline-offset: 1px; }
   .usage-out { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--color-line); border-radius: 3px; background: var(--color-surface); display: grid; gap: 4px; }
   .usage-out[hidden] { display: none; }
   .big { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-  .fine { margin: 0; font-size: 10.5px; color: var(--color-muted); line-height: 1.45; }
+  .fine { margin: 0; font-size: 12px; color: var(--color-muted); line-height: 1.45; }
   .warn-limit { color: #5c4a14; }
-  .costs { margin: 12px 0 0; padding-left: 16px; display: grid; gap: 3px; font-size: 11px; color: var(--color-muted); line-height: 1.4; }
-  .scope { margin-top: 10px; font-size: 11.5px; }
+  .costs { margin: 12px 0 0; padding-left: 16px; display: grid; gap: 3px; font-size: 12.5px; color: var(--color-muted); line-height: 1.4; }
+  .scope { margin-top: 10px; font-size: 13px; }
   .scope summary { cursor: pointer; font-weight: 600; min-height: 32px; display: flex; align-items: center; }
   .scope-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; padding-top: 6px; }
-  .scope ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 2px; color: var(--color-muted); font-size: 11px; }
+  .scope ul { margin: 4px 0 0; padding-left: 16px; display: grid; gap: 2px; color: var(--color-muted); font-size: 12.5px; }
   .scope + .fine { margin-top: 10px; }
 
   @media (max-width: 767px) {

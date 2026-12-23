@@ -124,11 +124,14 @@ button { font: inherit; color: inherit; cursor: pointer; }
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
-[hidden] { display: none !important; }
+/* «Saltar al contenido»: oculto hasta recibir foco con teclado */
+.skip-link:focus, .skip-link:focus-visible {
+  position: fixed; top: 8px; left: 8px; z-index: 100;
+  width: auto; height: auto; margin: 0; padding: 10px 14px; clip: auto; overflow: visible;
+  background: var(--color-charcoal); color: #fff; font-size: 12.5px; font-weight: 600; border-radius: 3px;
+}
 
-/* Animación inicial: visible por defecto; solo se oculta si el JS marca html.js-anim */
-html.js-anim [data-hero] { opacity: 0; }
-html.js-anim [data-hero-title] .inner { transform: translateY(105%); }
+[hidden] { display: none !important; }
 
 .bump { animation: bump .25s ease-out; }
 @keyframes bump { from { opacity: .35; transform: translateY(3px); } to { opacity: 1; transform: none; } }

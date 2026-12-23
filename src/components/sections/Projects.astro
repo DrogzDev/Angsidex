@@ -1,103 +1,178 @@
 ---
-import { ownProjects } from '../../data/projects';
+import Icon from '../Icon.astro';
+import { publishedProjects, type Project } from '../../data/projects';
+import { waLink, waMessages } from '../../lib/whatsapp';
+
+interface Props {
+  /** Solo para pruebas: por defecto, los proyectos publicados de src/data/projects.ts. */
+  projects?: readonly Project[];
+}
+const { projects: all = publishedProjects } = Astro.props;
+const projects = all.filter((p) => p.status === 'published');
+const many = projects.length > 1;
+const two = (n: number) => String(n).padStart(2, '0');
+const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMessages.proyecto(p.name));
 ---
 
-{ownProjects.length > 0 && (
-  <section id="proyectos" class="section">
+{projects.length > 0 && (
+  <section id="proyectos" class="proyectos" aria-labelledby="proyectos-title">
     <div class="container">
-      <div class="section-head">
-        <p class="mono label"><b>—</b><span>Proyectos propios</span></p>
-        <div>
-          <h2 class="h2">Lo que construimos para nosotros</h2>
-          <p class="lead sub">Productos desarrollados por Angside. No son proyectos de clientes comerciales.</p>
-        </div>
+      <div class="cabeza" data-texto>
+        <h2 id="proyectos-title" class="display">Proyectos.</h2>
+        <p class="lead">Explora algunas de las soluciones que hemos desarrollado.</p>
+        {many && (
+          <div class="ctrl">
+            <p class="mono cuenta" aria-live="polite"><span class="sr-only">Proyecto </span><span data-actual>{two(1)}</span> / {two(projects.length)}</p>
+            <button type="button" class="arrow" data-prev aria-controls="proyectos-lista" aria-label="Proyecto anterior"><Icon name="chevron-left" size={18} /></button>
+            <button type="button" class="arrow" data-next aria-controls="proyectos-lista" aria-label="Proyecto siguiente"><Icon name="chevron-right" size={18} /></button>
+          </div>
+        )}
       </div>
-      <ul class="grid">
-        {ownProjects.map((p) => (
-          <li class="card project">
-            {p.image && (
-              <a class="showcase" href={p.url} target="_blank" rel="noopener" aria-label={`Ver ${p.name} en vivo`}>
-                <div class="browser" aria-hidden="true">
-                  <div class="browser-bar">
-                    <span></span><span></span><span></span>
-                    <i>roofs-beta.vercel.app</i>
-                  </div>
-                  <img src={p.image} alt="" loading="lazy" width="1440" height="900" />
+
+      <ul class:list={['lista', { many }]} id="proyectos-lista" data-lista>
+        {projects.map((p, i) => {
+          const wa = whatsapp(p);
+          return (
+            <li class:list={['proyecto', { activo: i === 0 }]} data-proyecto>
+              <div class="texto" data-texto={i === 0 ? '' : undefined}>
+                <p class="mono">{p.category} · {p.kind}</p>
+                <h3 class="display">{p.name}</h3>
+                <p class="desc">{p.description}</p>
+                <p class="problema"><b>Qué resuelve</b>{p.problem}</p>
+                <div class="acciones">
+                  {p.url && (
+                    <a class="btn btn-dark visitar" href={p.url} target="_blank" rel="noopener">
+                      {p.action ?? 'Ver proyecto'}<span class="sr-only"> de {p.name} (se abre en una pestaña nueva)</span> <Icon name="arrow-up-right" size={15} />
+                    </a>
+                  )}
+                  {p.service
+                    ? <a class:list={['btn', { 'btn-dark': !p.url }]} href="#calculadora" data-service={p.service}>Quiero algo similar</a>
+                    : wa && <a class:list={['btn', { 'btn-dark': !p.url }]} href={wa} target="_blank" rel="noopener">Quiero algo similar</a>}
                 </div>
-                {p.mobileImage && (
-                  <div class="phone" aria-hidden="true">
-                    <img src={p.mobileImage} alt="" loading="lazy" width="390" height="844" />
-                  </div>
-                )}
-              </a>
-            )}
-            <div class="b">
-              <div class="meta">
-                <span class="mono">Proyecto propio</span>
-                {p.technologies && <span class="mono tech">{p.technologies.join(' / ')}</span>}
+                {p.service && wa && <a class="wa" href={wa} target="_blank" rel="noopener">o pregúntanos por WhatsApp</a>}
               </div>
-              <h3>
-                {p.url ? (
-                  <a href={p.url} target="_blank" rel="noopener">
-                    {p.name}
-                    <svg viewBox="0 0 16 16" aria-hidden="true">
-                      <path d="M5 11 11 5M6 5h5v5" />
-                    </svg>
-                  </a>
-                ) : p.name}
-              </h3>
-              <p>{p.description}</p>
-              {p.url && (
-                <a class="visit" href={p.url} target="_blank" rel="noopener">
-                  Ver sitio en vivo
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M5 11 11 5M6 5h5v5" />
-                  </svg>
-                </a>
+              {p.image && (
+                <figure>
+                  <div class="marco" data-marco>
+                    <img src={p.image} alt={p.imageAlt ?? `Captura de ${p.name}`} width="1440" height="900" loading="lazy" decoding="async" draggable="false" />
+                  </div>
+                  {p.imageNote && <figcaption class="mono">{p.imageNote}</figcaption>}
+                </figure>
               )}
-            </div>
-          </li>
-        ))}
+            </li>
+          );
+        })}
       </ul>
     </div>
   </section>
 )}
 
 <style>
-  .grid { list-style: none; margin: 0 0 0 132px; padding: 0; display: grid; gap: 12px; }
-  .project { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, .65fr); overflow: hidden; }
-  .showcase { position: relative; min-width: 0; padding: clamp(16px, 2.4vw, 30px) clamp(34px, 5vw, 72px) clamp(16px, 2.4vw, 30px) clamp(16px, 2.4vw, 30px); background: #11161b; overflow: hidden; isolation: isolate; }
-  .showcase::before { content: ''; position: absolute; inset: auto -12% -55% 34%; height: 85%; background: var(--color-blue); opacity: .13; filter: blur(70px); z-index: -1; }
-  .browser { overflow: hidden; border-radius: 5px; background: #f4f3f0; box-shadow: 0 18px 48px rgba(0, 0, 0, .32); transition: transform .45s cubic-bezier(.2,.75,.25,1), box-shadow .45s; }
-  .showcase:hover .browser { transform: translateY(-3px); box-shadow: 0 24px 60px rgba(0, 0, 0, .4); }
-  .browser-bar { height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 9px; background: #e7e8e9; border-bottom: 1px solid #d2d4d6; }
-  .browser-bar span { width: 5px; height: 5px; border-radius: 50%; background: #9ba1a7; }
-  .browser-bar i { min-width: 0; margin-left: 7px; color: #727980; font-family: var(--font-mono); font-size: 7px; font-style: normal; letter-spacing: .03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .browser img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-  .phone { position: absolute; right: clamp(9px, 1.6vw, 22px); bottom: clamp(9px, 1.6vw, 22px); width: clamp(72px, 14%, 112px); padding: 3px; border: 1px solid rgba(255, 255, 255, .32); border-radius: 9px; background: #11161b; box-shadow: 0 15px 34px rgba(0, 0, 0, .45); transition: transform .45s cubic-bezier(.2,.75,.25,1); }
-  .showcase:hover .phone { transform: translate(-2px, -4px); }
-  .phone img { display: block; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 6px; }
-  .b { align-content: end; padding: clamp(22px, 3vw, 38px); display: grid; gap: 12px; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--color-line); }
-  .tech { color: var(--color-blue-ink); }
-  h3 { margin: 0; font-size: clamp(20px, 2vw, 28px); line-height: 1.12; letter-spacing: -.02em; }
-  h3 a { display: inline-flex; align-items: center; gap: 8px; }
-  h3 svg, .visit svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
-  h3 a:hover svg, .visit:hover svg { transform: translate(2px, -2px); }
-  p { margin: 0; max-width: 42ch; font-size: 13px; color: var(--color-muted); }
-  .visit { justify-self: start; display: inline-flex; align-items: center; gap: 7px; margin-top: 6px; color: var(--color-blue-ink); font-size: 12px; font-weight: 700; }
-  @media (max-width: 1100px) { .grid { margin-left: 0; } }
-  @media (max-width: 820px) {
-    .project { grid-template-columns: 1fr; }
-    .b { align-content: start; }
+  .proyectos { padding-block: clamp(20px, 2.6vw, 36px) clamp(40px, 5vw, 72px); overflow-x: clip; }
+  .cabeza { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px 28px; margin-bottom: clamp(18px, 2.4vw, 34px); }
+  .cabeza h2 { font-size: clamp(2.8rem, 5vw, 5rem); }
+  .cabeza .lead { max-width: 20rem; font-size: 14px; padding-bottom: 4px; }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .cuenta { white-space: nowrap; margin: 0 10px 0 0; font-size: 12px; color: var(--color-charcoal); }
+  .arrow { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: 3px; transition: border-color .2s; }
+  .arrow:hover { border-color: var(--color-charcoal); }
+
+  /* Sin JS los proyectos quedan uno debajo del otro */
+  .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 48px; }
+  .proyecto { display: grid; grid-template-columns: minmax(0, .62fr) minmax(0, 1.38fr); gap: clamp(24px, 3.4vw, 52px); align-items: center; }
+  .texto > .mono { margin: 0 0 12px; font-size: 11px; line-height: 1.6; }
+  h3 { font-size: clamp(2.6rem, 4.5vw, 4.6rem); overflow-wrap: break-word; }
+  .desc { margin: 16px 0 0; max-width: 26rem; font-size: 16px; line-height: 1.5; }
+  .problema { margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--color-line); max-width: 26rem; color: var(--color-muted); font-size: 14px; }
+  .problema b { display: block; color: var(--color-charcoal); font-weight: 600; }
+  .acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .acciones .btn { min-height: 46px; font-size: 13.5px; }
+  .wa { display: inline-flex; align-items: center; min-height: 44px; font-size: 13px; color: var(--color-muted); text-decoration: underline; text-underline-offset: 3px; }
+  .wa:hover { color: var(--color-charcoal); }
+
+  figure { margin: 0; padding: 1.678%; container-type: inline-size; }
+  figcaption { margin-top: calc(1.736cqi + 12px); font-size: 10.5px; }
+  /* El marco azul es el canto del cristal: ocupa lo mismo que el modelo cuando aterriza (proporciones de blender/logo.py) */
+  .marco { --canto: 1.62cqi; position: relative; aspect-ratio: 16 / 10; border-radius: 2.78cqi; background: var(--color-mist); }
+  .marco::before {
+    content: ''; position: absolute; inset: calc(var(--canto) * -1); border-radius: 4.51cqi; z-index: -1;
+    background: linear-gradient(180deg, #1f62f7, #0f49e0 45%, #1a5cf5);
+    box-shadow: inset 0 0 0 1px rgb(120 175 255 / .5);
   }
-  @media (max-width: 520px) {
-    .showcase { padding: 12px 28px 12px 12px; }
-    .browser-bar { height: 19px; }
-    .phone { right: 7px; bottom: 7px; width: 64px; }
-    .b { padding: 20px; }
+  .marco::after { content: ''; position: absolute; inset: 60% 3% -2%; z-index: -2; box-shadow: 0 24px 40px -14px rgb(28 98 240 / .55); transition: opacity .5s; }
+  :global(html.en-vuelo) .marco::after { opacity: 0; }
+  /* La captura pisa un poco el canto, igual que en el cristal: mismo 1.016 que en src/scripts/escena/materiales.ts */
+  .marco img { position: absolute; inset: -.486cqi; width: calc(100% + .972cqi); max-width: none; height: calc(100% + .972cqi); object-fit: cover; border-radius: 3.1cqi; }
+  .proyecto { position: relative; z-index: 0; }
+
+  :global(html.js) .many { gap: 0; touch-action: pan-y pinch-zoom; }
+  :global(html.js) .many > .proyecto { grid-area: 1 / 1; visibility: hidden; transition: visibility 0s .6s; }
+  :global(html.js) .many > .proyecto.activo { visibility: visible; transition-delay: 0s; z-index: 1; }
+  :global(html.js) .many figure { clip-path: inset(-60px -60px -90px calc(100% + 60px)); transition: clip-path .6s cubic-bezier(.77, 0, .18, 1); }
+  :global(html.js) .many .activo figure { clip-path: inset(-60px); }
+  /* El que se va queda recortado por el lado contrario: el cambio se lee como un barrido */
+  :global(html.js) .many .pasado figure { clip-path: inset(-60px calc(100% + 60px) -90px -60px); }
+  :global(html.js) .many .texto { opacity: 0; transform: translateX(28px); transition: opacity .25s, transform .5s cubic-bezier(.23, 1, .32, 1); }
+  :global(html.js) .many .pasado .texto { transform: translateX(-28px); }
+  :global(html.js) .many .activo .texto { opacity: 1; transform: none; transition-delay: .18s; }
+
+  /* Mientras el cristal llega, el marco HTML espera oculto en su sitio (src/scripts/mundo.ts) */
+  :global(html.en-vuelo) .proyecto.activo figure { opacity: 0; }
+
+  @media (min-width: 1024px) {
+    .proyectos { min-height: calc(100svh - var(--nav-h)); box-sizing: border-box; }
   }
+  @media (max-width: 1023px) {
+    .cabeza { grid-template-columns: 1fr auto; column-gap: 12px; }
+    .cabeza h2 { font-size: clamp(2.2rem, 10vw, 4rem); }
+    .ctrl { gap: 6px; }
+    .cuenta { margin-right: 0; letter-spacing: 0; }
+    .cabeza .lead { grid-row: 2; grid-column: 1 / -1; max-width: none; }
+    .proyecto { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; }
+    figure { order: -1; }
+    .desc, .problema { max-width: 36rem; }
+  }
+  @media (max-width: 480px) { .acciones .btn { flex: 1 1 auto; } }
   @media (prefers-reduced-motion: reduce) {
-    .browser, .phone { transition: none; }
+    :global(html.js) .many figure, :global(html.js) .many .texto, :global(html.js) .many > .proyecto { transition: none; }
   }
 </style>
+
+<script>
+  const lista = document.querySelector<HTMLElement>('[data-lista]');
+  const fichas = [...document.querySelectorAll<HTMLElement>('[data-proyecto]')];
+  if (lista && fichas.length > 1) {
+    const actual = document.querySelector<HTMLElement>('[data-actual]')!;
+    let i = 0;
+    const ir = (n: number) => {
+      i = (n + fichas.length) % fichas.length;
+      fichas.forEach((f, k) => {
+        f.classList.toggle('activo', k === i);
+        f.classList.toggle('pasado', k < i);
+        f.inert = k !== i;
+      });
+      actual.textContent = String(i + 1).padStart(2, '0');
+      // La siguiente captura queda lista antes de pedirla
+      fichas[(i + 1) % fichas.length].querySelector('img')?.setAttribute('loading', 'eager');
+    };
+    ir(0);
+    document.querySelector('#proyectos [data-prev]')!.addEventListener('click', () => ir(i - 1));
+    document.querySelector('#proyectos [data-next]')!.addEventListener('click', () => ir(i + 1));
+
+    // Gesto horizontal con el dedo; el vertical sigue siendo scroll
+    let x0 = 0;
+    let toque = -1;
+    lista.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      x0 = e.clientX;
+      toque = e.pointerId;
+    });
+    lista.addEventListener('pointerup', (e) => {
+      if (e.pointerId !== toque) return;
+      toque = -1;
+      const dx = e.clientX - x0;
+      if (Math.abs(dx) > 48) ir(i + (dx < 0 ? 1 : -1));
+    });
+    lista.addEventListener('pointercancel', () => { toque = -1; });
+  }
+</script>

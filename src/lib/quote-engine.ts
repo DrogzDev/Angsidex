@@ -348,7 +348,7 @@ export function buildSummary(input: QuoteState, config: CommercialConfig = defau
   const q = computeQuote(state, config);
   const base = state.baseId ? baseById(state.baseId) : undefined;
   const hosting = hostingById(state.hostingId);
-  const out: string[] = ['Hola Angside, quiero solicitar esta propuesta:'];
+  const out: string[] = ['Hola Angsidex, quiero solicitar esta propuesta:'];
   if (opts.reference) out.push(`Referencia: ${opts.reference}`);
   out.push('');
   out.push(`Tipo de proyecto: ${base?.name ?? 'Sin definir'}`);
