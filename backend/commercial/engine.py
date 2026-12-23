@@ -83,7 +83,7 @@ def compute_payment(lines: list[Line], mode_id: str, config: Config) -> dict[str
                termMonths=plan['termMonths'], everyMonths=plan['everyMonths'], installmentCount=plan['installments'])
     if original < to_cents(config['financingMinDevelopmentUsd']):
         out['available'] = False
-        out['unavailableReason'] = f"El financiamiento aplica desde ${clean_decimal(config['financingMinDevelopmentUsd'])} de desarrollo. Consulta con Angside."
+        out['unavailableReason'] = f"El financiamiento aplica desde ${clean_decimal(config['financingMinDevelopmentUsd'])} de desarrollo. Consulta con Angsidex."
 
     out['surchargeCents'] = percent_of(original, plan['surchargePercent'])
     out['totalCents'] = original + out['surchargeCents']

@@ -4,8 +4,8 @@ from django.urls import include, path
 
 from . import views
 
-admin.site.site_header = 'Angside · Panel de administración'
-admin.site.site_title = 'Angside'
+admin.site.site_header = 'Angsidex · Panel de administración'
+admin.site.site_title = 'Angsidex'
 admin.site.index_title = 'Prospectos, conversaciones y precios'
 
 urlpatterns = [

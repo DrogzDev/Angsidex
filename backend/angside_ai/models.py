@@ -11,7 +11,7 @@ class ChatSession(models.Model):
     user_messages = models.PositiveIntegerField(default=0)
     total_tokens = models.PositiveIntegerField(default=0)
     cost_usd = models.DecimalField(max_digits=10, decimal_places=6, default=0)
-    # Mensajes ajenos a los servicios de Angside; al llegar al tope la conversación se cierra.
+    # Mensajes ajenos a los servicios de Angsidex; al llegar al tope la conversación se cierra.
     off_topic_strikes = models.PositiveSmallIntegerField(default=0)
     closed = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

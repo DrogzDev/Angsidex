@@ -63,7 +63,7 @@ const text = (page, sel) => page.locator(sel).first().innerText();
   ok('9 meses: incremento visible', d9.includes('Incremento por financiar (20,83 %)'), d9.replace(/\n/g, ' | '));
   ok('9 meses: cuotas trimestrales', d9.includes('3 cuotas trimestrales'));
   ok('9 meses: calendario con inicial y 3 cuotas', (await page.locator('#pay-sched li').count()) === 4);
-  ok('9 meses: mensaje de aprobación', (await text(page, '#pay-note')).includes('Los planes de pago están sujetos a evaluación y aprobación por Angside.'));
+  ok('9 meses: mensaje de aprobación', (await text(page, '#pay-note')).includes('Los planes de pago están sujetos a evaluación y aprobación por Angsidex.'));
   ok('9 meses: no aplica descuento', !/Descuento/.test(d9));
 
   await page.click('[data-mode="m3"]');

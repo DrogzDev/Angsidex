@@ -70,7 +70,7 @@ def get_payment_options(args: dict, session, expect) -> tuple[dict, list[dict]]:
         'reglas': (
             'El descuento de contado aplica solo al desarrollo y una sola vez; los planes financiados cuestan más en total y no reciben descuento. '
             'Hosting, mantenimiento, consumo de IA, dominios y terceros no tienen descuento ni incremento. '
-            'Todo plan financiado está sujeto a evaluación, aprobación manual de Angside y contrato. '
+            'Todo plan financiado está sujeto a evaluación, aprobación manual de Angsidex y contrato. '
             'Si el cliente quiere otro plazo o condiciones, usa request_payment_plan_negotiation; no los inventes.'
         ),
     }, []
@@ -90,7 +90,7 @@ def select_payment_mode(args: dict, session, expect) -> tuple[dict, list[dict]]:
     event = {'type': 'payment_mode', 'proposal_id': proposal.id, 'mode': mode}
     return {
         'ok': True, 'propuesta': proposal.tier, 'modalidad': option['label'], 'total_desarrollo_usd': option['total'],
-        'nota': 'La tarjeta ya muestra el calendario de pagos. Recuérdale que los planes financiados quedan sujetos a aprobación de Angside.',
+        'nota': 'La tarjeta ya muestra el calendario de pagos. Recuérdale que los planes financiados quedan sujetos a aprobación de Angsidex.',
     }, [event]
 
 
@@ -115,7 +115,7 @@ def request_plan_negotiation(args: dict, session, expect, mark_contact_requested
     mark_contact_requested(lead, f'Plan de pago personalizado: {detail}')
     return {
         'ok': True,
-        'mensaje': 'Solicitud registrada y derivada al equipo de Angside. Solo una persona puede aprobar un plan distinto; no prometas plazos, porcentajes ni condiciones.',
+        'mensaje': 'Solicitud registrada y derivada al equipo de Angsidex. Solo una persona puede aprobar un plan distinto; no prometas plazos, porcentajes ni condiciones.',
     }, [{'type': 'negotiation'}, {'type': 'contact_requested'}]
 
 

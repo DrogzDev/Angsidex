@@ -38,7 +38,7 @@ class CommercialSettingsAdmin(admin.ModelAdmin):
     fieldsets = (
         ('Versión de precios', {'fields': ('current_version',), 'description': 'Cada cotización guarda la versión con la que se calculó; los presupuestos históricos no cambian.'}),
         ('Descuento de contado', {'fields': ('cash_discount_enabled', 'cash_discount_percent', 'cash_discount_min_development'), 'description': 'Se aplica una sola vez, solo al desarrollo (nunca a mantenimiento, hosting, consumo de IA, dominios, comisiones, impuestos ni servicios externos). Las exclusiones por módulo están al final.'}),
-        ('Financiamiento', {'fields': ('financing_min_development',), 'description': 'Los planes (incremento, inicial, cuotas y periodicidad) se editan abajo. Todo plan queda sujeto a aprobación manual de Angside.'}),
+        ('Financiamiento', {'fields': ('financing_min_development',), 'description': 'Los planes (incremento, inicial, cuotas y periodicidad) se editan abajo. Todo plan queda sujeto a aprobación manual de Angsidex.'}),
         ('Chatbot empresarial · modelo y tarifas', {'fields': ('chatbot_model', 'use_live_rates', 'fallback_price_in_per_m', 'fallback_price_out_per_m', 'rates_state', 'live_price_in_per_m', 'live_price_out_per_m', 'rates_updated_at', 'rates_note'), 'description': 'Independiente del presupuesto de consumo del asesor comercial. Usa la acción «Actualizar tarifas desde OpenRouter» desde el listado.'}),
         ('Chatbot empresarial · estimación de consumo', {'fields': ('queries_per_conversation', 'input_tokens_per_query', 'output_tokens_per_query', 'admin_margin_percent', 'monthly_limit_usd', 'custom_max_conversations')}),
         ('Registro', {'fields': ('updated_at',)}),

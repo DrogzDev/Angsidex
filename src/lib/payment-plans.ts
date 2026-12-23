@@ -75,7 +75,7 @@ export interface PaymentBreakdown {
   everyMonths: number;
   termMonths: number;
   schedule: ScheduleItem[];
-  /** Todo plan financiado exige aprobación manual de Angside. */
+  /** Todo plan financiado exige aprobación manual de Angsidex. */
   requiresApproval: boolean;
 }
 
@@ -143,7 +143,7 @@ export function computePayment(lines: DevLine[], modeId: PaymentModeId, config: 
   out.installmentCount = plan.installments;
   if (originalCents < toCents(Number(config.financingMinDevelopmentUsd))) {
     out.available = false;
-    out.unavailableReason = `El financiamiento aplica desde $${config.financingMinDevelopmentUsd} de desarrollo. Consulta con Angside.`;
+    out.unavailableReason = `El financiamiento aplica desde $${config.financingMinDevelopmentUsd} de desarrollo. Consulta con Angsidex.`;
   }
 
   out.surchargeCents = percentOf(originalCents, plan.surchargePercent);

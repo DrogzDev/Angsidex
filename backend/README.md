@@ -1,4 +1,4 @@
-# Angside AI Advisor — backend (Django)
+# Angsidex AI Advisor — backend (Django)
 
 API del asistente comercial: formulario previo + Cloudflare Turnstile + chat con OpenRouter (streaming y herramientas)
 + captación de prospectos. El sitio (Astro) vive en la carpeta superior.
@@ -128,7 +128,7 @@ por defecto de `src/data/commercial.ts` (los mismos que siembran la base la prim
 - **Asesor**: herramientas `get_payment_options`, `select_payment_mode` y `request_payment_plan_negotiation` (deriva a una persona).
   El modelo solo elige ids; descuentos, porcentajes e importes los calcula `commercial/engine.py`. El guardia marca porcentajes o
   montos que no existan en la configuración vigente.
-- **Chatbot empresarial** es un producto aparte de Angside AI Advisor: sus tarifas y estimaciones no tocan `AI_DAILY_BUDGET_USD`
+- **Chatbot empresarial** es un producto aparte de Angsidex AI Advisor: sus tarifas y estimaciones no tocan `AI_DAILY_BUDGET_USD`
   ni `AI_PRICE_*`. Esta entrega cubre su cotización y estimación; el runtime del chatbot de cada cliente no está incluido.
 
 Pruebas: `tests/test_commercial.py` (motor, admin, versiones, API, herramientas, guardia) y `tests/test_quote_parity.py` (paridad TS ↔ Python).

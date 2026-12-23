@@ -50,15 +50,15 @@ def _over_limits(session: ChatSession, ip_hash: str = '') -> str | None:
 
 
 LIMIT_MESSAGES = {
-    'session_limit': 'Llegamos al límite de esta conversación. Puedes dejar que Angside te contacte para continuar con una propuesta personalizada.',
-    'ip_quota': 'Alcanzaste el uso diario del asistente desde esta conexión. Puedes usar el cotizador o dejar que Angside te contacte.',
-    'budget_exhausted': 'El asistente no está disponible por ahora. Puedes usar el cotizador o pedir que Angside te contacte.',
+    'session_limit': 'Llegamos al límite de esta conversación. Puedes dejar que Angsidex te contacte para continuar con una propuesta personalizada.',
+    'ip_quota': 'Alcanzaste el uso diario del asistente desde esta conexión. Puedes usar el cotizador o dejar que Angsidex te contacte.',
+    'budget_exhausted': 'El asistente no está disponible por ahora. Puedes usar el cotizador o pedir que Angsidex te contacte.',
     'ai_unavailable': 'No pude conectar con el asistente en este momento. Intenta de nuevo en unos minutos o solicita que te contactemos.',
 }
 
 
-OFF_TOPIC_TEXT = 'Solo puedo ayudarte con los servicios de Angside: páginas web, tiendas online, sistemas y automatizaciones. ¿Qué necesita tu negocio?'
-OFF_TOPIC_CLOSED_TEXT = 'Esta conversación se cerró porque los mensajes no están relacionados con los servicios de Angside. Si necesitas algo de tu negocio, usa el cotizador o escríbenos por WhatsApp.'
+OFF_TOPIC_TEXT = 'Solo puedo ayudarte con los servicios de Angsidex: páginas web, tiendas online, sistemas y automatizaciones. ¿Qué necesita tu negocio?'
+OFF_TOPIC_CLOSED_TEXT = 'Esta conversación se cerró porque los mensajes no están relacionados con los servicios de Angsidex. Si necesitas algo de tu negocio, usa el cotizador o escríbenos por WhatsApp.'
 
 
 def run_turn(session: ChatSession, user_text: str, ip_hash: str = '') -> Iterator[dict]:
@@ -151,7 +151,7 @@ def _price_notice(session: ChatSession, text: str) -> dict | None:
     ChatMessage.objects.create(session=session, role=ChatMessage.Role.ASSISTANT, content='', meta={'guard': found})
     return {
         'type': 'price_notice',
-        'message': 'Los precios oficiales son los que aparecen en las tarjetas de propuesta, calculados por el cotizador de Angside. '
+        'message': 'Los precios oficiales son los que aparecen en las tarjetas de propuesta, calculados por el cotizador de Angsidex. '
                    'El asistente no puede inventar descuentos ni cambiar montos; las modalidades de pago vigentes son las de las tarjetas y cualquier condición especial la define una persona del equipo.',
     }
 

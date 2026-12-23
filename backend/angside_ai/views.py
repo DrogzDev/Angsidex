@@ -182,7 +182,7 @@ class MessageView(APIView):
         # Tope de mensajes: se reserva el cupo de forma atómica para que peticiones paralelas no lo superen.
         reserved = ChatSession.objects.filter(pk=session.pk, user_messages__lt=settings.AI_MAX_USER_MESSAGES_PER_SESSION).update(user_messages=F('user_messages') + 1)
         if not reserved:
-            return err('session_limit', 'Llegamos al límite de mensajes de esta conversación. Puedes pedir que Angside te contacte.', 429)
+            return err('session_limit', 'Llegamos al límite de mensajes de esta conversación. Puedes pedir que Angsidex te contacte.', 429)
         if not limits.ip_quota_available(limits.digest(limits.client_ip(request))):
             ChatSession.objects.filter(pk=session.pk).update(user_messages=F('user_messages') - 1)
             return err('ip_quota', 'Alcanzaste el uso diario del asistente desde esta conexión. Puedes usar el cotizador o pedir que te contactemos.', 429)

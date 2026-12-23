@@ -36,7 +36,7 @@ export type HostingId = 'externo' | 'vps-basico' | 'vps-superior' | 'xeon';
 
 export type BillingPlanId = 'emprendedor' | 'pymes' | 'gold';
 
-/** Plan de facturación digital que Angside configura y gestiona: costo mensual fijo. */
+/** Plan de facturación digital que Angsidex configura y gestiona: costo mensual fijo. */
 export interface BillingPlan {
   id: BillingPlanId;
   name: string;
@@ -126,7 +126,7 @@ export const modules: readonly ModuleOption[] = [
   { id: 'roles', name: 'Usuarios y roles', category: 'admin', price: 150, icon: 'shield-check', description: 'Decide quién puede ver o hacer qué: por ejemplo, que el vendedor registre ventas pero solo tú veas los reportes.', requires: ['auth'], incompatibleWith: sinLanding },
   { id: 'panel', name: 'Panel administrativo', category: 'admin', price: 180, icon: 'layout-dashboard', description: 'Una pantalla privada para cambiar textos, productos y precios tú mismo, sin depender de nadie.', requires: ['auth'], incompatibleWith: sinLanding },
   { id: 'inventario', name: 'Inventario', category: 'admin', price: 160, icon: 'boxes', description: 'Sabes cuánto tienes de cada producto, qué entra y qué sale, y te avisa cuando algo se está acabando.', requires: ['data'], incompatibleWith: ['landing', 'corporativa'] },
-  { id: 'facturacion', name: 'Facturación digital', category: 'fiscal', price: 180, icon: 'receipt', description: 'Emite las facturas de tus ventas desde el mismo sistema. Nosotros la configuramos y la gestionamos; tú eliges el plan según el tamaño de tu empresa.', requires: ['data', 'auth'], incompatibleWith: ['landing', 'corporativa'], notice: 'Incluye el plan de facturación que elijas, con costo mensual fijo que cubre su gestión por parte de Angside. Las exigencias del SENIAT se evalúan por separado.' },
+  { id: 'facturacion', name: 'Facturación digital', category: 'fiscal', price: 180, icon: 'receipt', description: 'Emite las facturas de tus ventas desde el mismo sistema. Nosotros la configuramos y la gestionamos; tú eliges el plan según el tamaño de tu empresa.', requires: ['data', 'auth'], incompatibleWith: ['landing', 'corporativa'], notice: 'Incluye el plan de facturación que elijas, con costo mensual fijo que cubre su gestión por parte de Angsidex. Las exigencias del SENIAT se evalúan por separado.' },
   { id: 'bcv', name: 'Tasa BCV y USDT automática', category: 'fiscal', price: 90, icon: 'refresh-cw', description: 'Tus precios en bolívares se actualizan solos con la tasa oficial del BCV y con la de USDT, sin que tengas que cambiarlos cada día.', requires: [] },
   { id: 'reportes', name: 'Reportes y estadísticas', category: 'fiscal', price: 120, icon: 'bar-chart-3', description: 'Resúmenes claros de tu negocio: cuánto vendes, qué se vende más y cómo vas frente al mes pasado.', requires: ['data'], incompatibleWith: sinLanding },
   { id: 'reservas', name: 'Reservas y citas', category: 'integraciones', price: 150, icon: 'calendar-check', description: 'Tus clientes eligen día y hora para su cita y tú la confirmas, sin coordinar todo por mensajes.', requires: ['data'] },
@@ -179,7 +179,7 @@ export const maintenance = {
   description: 'Revisiones y ajustes menores. No incluye hosting, dominio ni servicios de terceros.',
 } as const;
 
-/** Facturación digital gestionada por Angside. Rango derivado de `billingPlans`. */
+/** Facturación digital gestionada por Angsidex. Rango derivado de `billingPlans`. */
 export const billingService = {
   name: 'Facturación digital',
   blurb: 'Si quieres facturación digital, la configuramos y la gestionamos nosotros.',
@@ -203,7 +203,7 @@ export const costNotes: readonly string[] = [
 /** Condiciones del proyecto mostradas junto al cotizador. Revisar con asesoría legal antes de publicar. */
 export const projectTerms: ReadonlyArray<{ title: string; text: string }> = [
   { title: 'Pago en dos partes', text: 'Una parte para arrancar el desarrollo y la otra al culminar, cuando ya ves todo funcionando.' },
-  { title: 'Licencia de uso permanente', text: 'Una vez completado el pago, tu sistema queda activo y tienes licencia de uso permanente para tu negocio. Tus datos son tuyos y puedes exportarlos cuando quieras. El código fuente es propiedad de Angside; la entrega del código se puede acordar por separado.' },
+  { title: 'Licencia de uso permanente', text: 'Una vez completado el pago, tu sistema queda activo y tienes licencia de uso permanente para tu negocio. Tus datos son tuyos y puedes exportarlos cuando quieras. El código fuente es propiedad de Angsidex; la entrega del código se puede acordar por separado.' },
   { title: 'Todo por escrito', text: 'El alcance, los pagos, los plazos y la propiedad del sistema quedan en una propuesta o contrato formal, conforme a la normativa venezolana aplicable.' },
   { title: 'Facturación digital y terceros', text: 'La facturación digital la configuramos y la gestionamos nosotros (de $20 a $55 al mes según la magnitud de tu empresa). Hosting, dominio y servicios como WhatsApp se rigen por las condiciones de cada proveedor; el cumplimiento fiscal ante el SENIAT se evalúa aparte.' },
 ];

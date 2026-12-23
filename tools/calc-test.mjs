@@ -63,11 +63,11 @@ ok('copiar presupuesto', copied.includes('Tienda online') && copied.includes('DE
 await p.reload({ waitUntil: 'networkidle' });
 ok('persistencia en localStorage', (await p.locator('#out-dev').innerText()).includes('$550'));
 
-// WhatsApp (número de Angside configurado → abre wa.me con el mensaje)
+// WhatsApp (número de Angsidex configurado → abre wa.me con el mensaje)
 const waPopup = p.waitForEvent('popup');
 await p.click('#btn-send');
 const waUrl = (await waPopup).url();
-ok('WhatsApp abre el número de Angside', waUrl.includes('584145487581'), waUrl.slice(0, 80));
+ok('WhatsApp abre el número de Angsidex', waUrl.includes('584145487581'), waUrl.slice(0, 80));
 
 // Reset
 await p.click('#btn-reset');

@@ -1,4 +1,4 @@
-/** Cliente tipado de la API de Angside AI Advisor. La clave de OpenRouter vive solo en el backend. */
+/** Cliente tipado de la API de Angsidex AI Advisor. La clave de OpenRouter vive solo en el backend. */
 
 export interface LeadForm {
   name: string;

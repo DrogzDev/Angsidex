@@ -283,7 +283,7 @@ def test_live_rates_can_be_turned_off(monkeypatch):
 
 
 def test_chatbot_rates_do_not_touch_the_advisor_budget(monkeypatch):
-    """El chatbot de clientes y Angside AI Advisor no comparten tarifas ni presupuestos."""
+    """El chatbot de clientes y Angsidex AI Advisor no comparten tarifas ni presupuestos."""
     s = settings_row()
     s.fallback_price_in_per_m = Decimal('9')
     s.save()
@@ -551,7 +551,7 @@ def test_system_prompt_reads_payment_rules_from_admin_config(client, form, captc
     lead = Lead.objects.create(name='A', business='B', email='a@b.co', sector='s', need='n', privacy_version='1')
     text = prompts.build_system_prompt(lead)
     for needle in ('Contado (cash): 23 % de descuento', '+10 % sobre el desarrollo', '+20,833333 % sobre el desarrollo', '3 cuotas trimestrales',
-                   'get_payment_options', 'request_payment_plan_negotiation', 'CHATBOT EMPRESARIAL CON IA', 'NO es Angside AI Advisor'):
+                   'get_payment_options', 'request_payment_plan_negotiation', 'CHATBOT EMPRESARIAL CON IA', 'NO es Angsidex AI Advisor'):
         assert needle in text, needle
     s = settings_row()
     s.cash_discount_percent = Decimal('35')

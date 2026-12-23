@@ -236,7 +236,7 @@ def test_8_cliente_que_desconfia_de_contratar_un_desarrollador(client, form, cap
     assert not any(e['type'] == 'proposals' for e in evs)
     assert [o['category'] for o in Lead.objects.get().objections] == ['trust', 'ownership']
     system = fake_ai.payloads[0]['json']['messages'][0]['content']
-    assert 'licencia de uso permanente' in system and 'propiedad de Angside' in system and 'dos partes' in system
+    assert 'licencia de uso permanente' in system and 'propiedad de Angsidex' in system and 'dos partes' in system
     assert not [e for e in evs if e['type'] == 'price_notice']  # no hay montos inventados
 
 

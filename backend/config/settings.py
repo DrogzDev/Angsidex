@@ -1,4 +1,4 @@
-"""Configuración de Angside AI Advisor. Todo valor sensible viene de variables de entorno."""
+"""Configuración de Angsidex AI Advisor. Todo valor sensible viene de variables de entorno."""
 import os
 from pathlib import Path
 
@@ -163,7 +163,7 @@ AI_REASONING_EFFORT = env('AI_REASONING_EFFORT', 'low')  # '', 'low', 'medium', 
 AI_MAX_PROPOSAL_ROUNDS = int(env('AI_MAX_PROPOSAL_ROUNDS', '6'))
 AI_FALLBACK_MODELS = env_list('OPENROUTER_FALLBACK_MODELS', '')
 AI_SITE_URL = env('AI_SITE_URL', 'https://angsidex.com')
-AI_SITE_NAME = 'Angside'
+AI_SITE_NAME = 'Angsidex'
 
 # --- Límites y costos ---
 AI_MAX_USER_MESSAGES_PER_SESSION = int(env('AI_MAX_USER_MESSAGES_PER_SESSION', '20'))

@@ -106,8 +106,8 @@ export const defaultCommercialConfig: CommercialConfig = {
 export const paymentCopy = {
   /** `pct` ya formateado, p. ej. "23". */
   cashNote: (pct: string) => `${pct} % de descuento sobre el desarrollo. No incluye costos recurrentes ni servicios de terceros.`,
-  financingNote: 'Los planes de pago están sujetos a evaluación y aprobación por Angside.',
-  approvalFine: 'Sujeto a aprobación manual de Angside, evaluación del proyecto y contrato. No se cobra ni se aprueba nada automáticamente.',
+  financingNote: 'Los planes de pago están sujetos a evaluación y aprobación por Angsidex.',
+  approvalFine: 'Sujeto a aprobación manual de Angsidex, evaluación del proyecto y contrato. No se cobra ni se aprueba nada automáticamente.',
   usageDisclaimer:
     'Para negocios pequeños con un volumen moderado de consultas, el consumo del modelo puede ser inferior a $2 USD mensuales. El costo real depende de la cantidad de solicitudes, longitud de las conversaciones y modelo utilizado.',
   usageNotGuarantee: 'Es una estimación orientativa, no una garantía ni una obligación contractual.',
