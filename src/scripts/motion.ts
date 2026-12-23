@@ -6,7 +6,7 @@
 const raiz = document.documentElement;
 const quieto = matchMedia('(prefers-reduced-motion: reduce)');
 /** En pantallas muy bajas los pasos no caben a la vez: queda la lista normal. */
-const cabe = matchMedia('(min-height: 620px)');
+const cabe = matchMedia('(min-height: 540px)');
 /** La misma condición que en Process.astro: al girar el teléfono a horizontal vuelve la lista. */
 const deFrente = matchMedia('(orientation: portrait), (min-height: 501px)');
 

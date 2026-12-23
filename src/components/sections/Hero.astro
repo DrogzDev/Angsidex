@@ -131,9 +131,10 @@ const facts = [
     .hero { padding-top: 8px; }
     .title { font-size: clamp(3.2rem, 16.2vw, 5.4rem); }
     .desc { font-size: 14.5px; max-width: none; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .actions { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
     .actions .btn { min-height: 48px; padding-inline: 12px; justify-content: center; }
-    .actions .primary, .actions .nfc { grid-column: 1 / -1; }
+    /* Sin asesor: WhatsApp y NFC comparten fila; con asesor hay cuatro botones y NFC ocupa la suya */
+    .actions .primary, .actions .nfc:nth-child(4) { grid-column: 1 / -1; }
     .quick { font-size: 9.5px; letter-spacing: .02em; }
     .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; order: 3; margin-top: 14px; }
     .facts li:nth-child(n + 4) { display: none; }

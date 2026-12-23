@@ -793,7 +793,7 @@ async function processChecks(b) {
     await page.goto(base + '/', { waitUntil: 'networkidle' });
     const L = `proceso ${n}`;
     const fijo = await page.evaluate(() => document.documentElement.classList.contains('por-pasos'));
-    ok(`${L}: escena por pasos solo si la pantalla da la altura`, fijo === vp(n).height >= 620);
+    ok(`${L}: escena por pasos solo si la pantalla da la altura`, fijo === vp(n).height >= 540);
     if (fijo) {
       const vistos = [];
       for (const i of [0, 1, 2, 3, 4, 1]) {

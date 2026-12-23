@@ -99,11 +99,12 @@ const pasos = [
 
     @media (max-width: 1023px) {
       :global(html.por-pasos) section { height: calc(100svh + 230vh); }
-      :global(html.por-pasos) .rejilla { align-content: center; align-items: start; gap: clamp(16px, 3svh, 32px); padding-bottom: 76px; }
-      :global(html.por-pasos) .visual { display: block; width: min(100%, 48svh); margin-top: clamp(14px, 2.6svh, 28px); }
+      :global(html.por-pasos) .rejilla { align-content: center; align-items: start; gap: clamp(10px, 2.6svh, 32px); padding-bottom: 64px; }
+      :global(html.por-pasos) h2 { font-size: min(12.4vw, 7svh, 5rem); }
+      :global(html.por-pasos) .visual { display: block; width: min(100%, 54svh - 90px, 60vw); margin-top: clamp(8px, 2.2svh, 28px); }
       /* Un paso a la vez, en el mismo lugar */
       :global(html.por-pasos) .pasos { display: grid; }
-      :global(html.por-pasos) .paso { grid-area: 1 / 1; align-items: start; }
+      :global(html.por-pasos) .paso { grid-area: 1 / 1; align-items: start; padding-block: clamp(6px, 1.6svh, 20px); }
       :global(html.por-pasos) .paso .num { transition: opacity .25s; }
       :global(html.por-pasos) .paso:not(.activo) .num, :global(html.por-pasos) .paso:not(.activo) > div { opacity: 0; }
     }

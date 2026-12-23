@@ -15,7 +15,13 @@ const url = waLink(waMessages.flotante);
     position: fixed; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 45;
     display: grid; place-items: center; width: 48px; height: 48px; box-sizing: border-box;
     background: #fff; color: var(--color-charcoal); border: 1px solid var(--color-line); border-radius: 999px;
-    box-shadow: 0 2px 10px rgb(14 17 20 / .12); transition: border-color .2s, transform .2s;
+    box-shadow: 0 2px 10px rgb(14 17 20 / .12); transition: border-color .2s, transform .2s, opacity .2s, visibility .2s;
+  }
+  /* En el teléfono va a la derecha: a la izquierda tapaba el comienzo de cada línea. Con el asesor activo, ese lado es suyo */
+  @media (max-width: 1023px) {
+    html:not(:has(.adv-bubble)) .wa-bubble { left: auto; right: max(16px, env(safe-area-inset-right)); }
+    /* En Proyectos los botones ocupan el ancho completo */
+    html.en-proyectos .wa-bubble { opacity: 0; visibility: hidden; }
   }
   .wa-bubble:hover { border-color: var(--color-charcoal); transform: translateY(-1px); }
   html.adv-lock .wa-bubble { display: none; }
