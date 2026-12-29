@@ -58,6 +58,7 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
                 <figure>
                   <div class="marco" data-marco>
                     <img src={p.image} alt={p.imageAlt ?? `Captura de ${p.name}`} width="1440" height="900" loading="lazy" decoding="async" draggable="false" />
+                    {p.video && <video data-video data-src={p.video} muted loop playsinline disablepictureinpicture preload="none" aria-hidden="true" tabindex="-1"></video>}
                   </div>
                   {p.imageNote && <figcaption class="mono">{p.imageNote}</figcaption>}
                 </figure>
@@ -142,7 +143,10 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
   .marco::after { content: ''; position: absolute; inset: 60% 3% -2%; z-index: -2; box-shadow: 0 24px 40px -14px rgb(28 98 240 / .55); transition: opacity .5s; }
   :global(html.en-vuelo) .marco::after { opacity: 0; }
   /* La captura pisa un poco el canto, igual que en el cristal: mismo 1.016 que en src/scripts/escena/materiales.ts */
-  .marco img { position: absolute; inset: -.486cqi; width: calc(100% + .972cqi); max-width: none; height: calc(100% + .972cqi); object-fit: cover; border-radius: 3.1cqi; }
+  .marco :is(img, video) { position: absolute; inset: -.486cqi; width: calc(100% + .972cqi); max-width: none; height: calc(100% + .972cqi); object-fit: cover; border-radius: 3.1cqi; }
+  /* El video aparece sobre la captura cuando ya está corriendo */
+  .marco video { opacity: 0; pointer-events: none; transition: opacity .5s; }
+  .marco video:global(.rodando) { opacity: 1; }
   .proyecto { position: relative; z-index: 0; }
 
   :global(html.js) .many { gap: 0; touch-action: pan-y pinch-zoom; }
@@ -258,6 +262,9 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
       entra.classList.add('activo');
       if (alInstante) { void entra.offsetWidth; entra.classList.remove('quieta'); sale.classList.remove('quieta'); }
       i = destino;
+      // El video empieza desde el principio cada vez que se llega a su proyecto
+      const v = videos[i];
+      if (v?.src) { v.classList.remove('rodando'); v.currentTime = 0; }
       fichas.forEach((f, k) => { f.inert = k !== i; });
       actual.textContent = String(i + 1).padStart(2, '0');
       precargar();
@@ -274,10 +281,36 @@ const whatsapp = (p: Project) => waLink(p.id === 'nfc' ? waMessages.nfc : waMess
     let visible = false;
     let encima = false;
     const enfocado = () => !!seccion.querySelector(':focus-visible');
+    // --- Videos: solo corre el del proyecto a la vista, y no se descarga hasta entonces ---
+    const ahorra = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    const videos = fichas.map((f) => f.querySelector<HTMLVideoElement>('[data-video]'));
+    const fallidos = new Set<HTMLVideoElement>();
+    videos.forEach((v) => {
+      v?.addEventListener('playing', () => { v.classList.add('rodando'); programar(); });
+      v?.addEventListener('error', () => {
+        // Algunos navegadores de Linux dicen leer H.264 y luego no pueden
+        if (v.src.endsWith('.mp4')) { v.src = fuente(v, 'webm'); rodar(); return; }
+        fallidos.add(v); v.classList.remove('rodando'); programar();
+      });
+    });
+    const fuente = (v: HTMLVideoElement, tipo: 'mp4' | 'webm') => `${v.dataset.src}${ancho.matches ? '' : '-movil'}.${tipo}`;
+    const conVideo = () => { const v = videos[i]; return v && !ahorra && !quieto.matches && !fallidos.has(v) ? v : null; };
+    const rodar = () => {
+      const v = conVideo();
+      const corre = v && visible && !parado && !document.hidden && !raiz.classList.contains('en-vuelo');
+      videos.forEach((x) => { if (x && !(corre && x === v)) x.pause(); });
+      if (!corre || !v.paused) return;
+      if (!v.src) v.src = fuente(v, v.canPlayType('video/mp4; codecs="avc1.640020"') ? 'mp4' : 'webm');
+      // Si el navegador no deja reproducir (ahorro de batería), queda la captura
+      v.play().catch((e: DOMException) => { if (e.name === 'NotAllowedError') { fallidos.add(v); programar(); } });
+    };
+    /** Con video se espera a que termine; mientras carga se cuenta una duración normal. */
+    const espera = () => { const v = conVideo(); return v ? Math.max((v.duration || 15) - v.currentTime, 0.2) * 1000 : PAUSA; };
     const programar = () => {
       clearTimeout(reloj);
+      rodar();
       if (parado || quieto.matches || !visible || encima || document.hidden || raiz.classList.contains('en-vuelo') || enfocado()) return;
-      reloj = window.setTimeout(() => { ir(i + 1, 1); programar(); }, PAUSA);
+      reloj = window.setTimeout(() => { ir(i + 1, 1); programar(); }, espera());
     };
     const mover = (sentido: number) => { ir(i + sentido, sentido); programar(); };
     const rotular = () => {

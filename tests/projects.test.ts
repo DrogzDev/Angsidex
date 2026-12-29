@@ -68,14 +68,15 @@ describe('Projects.astro', () => {
 });
 
 describe('Datos de proyectos', () => {
-  it('orden de la portada: Venecambio, NFC, BluePeak y AngHealth', () => {
-    expect(publishedProjects.map((p) => p.id)).toEqual(['venecambio', 'nfc', 'bluepeak', 'anghealth']);
+  it('orden de la portada: Venecambio, Humboldt, Monumental, NFC, BluePeak y AngHealth', () => {
+    expect(publishedProjects.map((p) => p.id)).toEqual(['venecambio', 'humboldt', 'monumental', 'nfc', 'bluepeak', 'anghealth']);
   });
 
   it('lo publicado está completo: captura existente, https, servicio real', () => {
     for (const p of publishedProjects) {
       expect(p.image && existsSync(`public${p.image}`), p.id).toBe(true);
       expect(p.imageAlt, p.id).toBeTruthy();
+      if (p.video) for (const v of ['.webm', '.mp4', '-movil.webm', '-movil.mp4']) expect(existsSync(`public${p.video}${v}`), v).toBe(true);
       if (p.url) expect(new URL(p.url).protocol).toBe('https:');
       if (p.service) expect(baseById(p.service), p.id).toBeDefined();
     }

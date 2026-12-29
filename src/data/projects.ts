@@ -19,6 +19,12 @@ export interface Project {
   problem: string;
   image?: string;
   imageAlt?: string;
+  /**
+   * Video mudo de 16:10 que corre sobre la captura (1280 × 800), sin extensión: hay .mp4 y .webm para navegadores sin H.264,
+   * y de cada uno una versión `-movil` de 800 × 500.
+   * El pase automático espera a que termine; `image` queda para quien pide menos movimiento o ahorra datos.
+   */
+  video?: string;
   /** Nota sobre la captura, p. ej. que los datos son de demostración. */
   imageNote?: string;
   /** Sin `url` no se muestra el botón. `action` es su texto. */
@@ -43,6 +49,35 @@ export const projects: readonly Project[] = [
     image: '/media/projects/venecambio.webp',
     imageAlt: 'Venecambio en dos pantallas: el convertidor con las tasas del día y el gráfico del mercado',
     service: 'sistema',
+  },
+  {
+    id: 'humboldt',
+    status: 'published',
+    name: 'Humboldt',
+    category: 'Experiencia web',
+    kind: 'Proyecto conceptual propio',
+    description: 'Una subida en teleférico entre las nubes del Ávila hasta el Hotel Humboldt, que avanza al desplazarte.',
+    problem: 'Que un hotel se recorra desde el teléfono antes de reservar.',
+    // Agrega `url` y `action` cuando esté en línea.
+    image: '/media/projects/humboldt.webp',
+    imageAlt: 'El Hotel Humboldt al atardecer: la torre redonda, las bóvedas verdes y el Ávila entre nubes',
+    video: '/media/projects/humboldt',
+    imageNote: 'Propuesta no oficial, con imágenes hechas con IA',
+    service: 'corporativa',
+  },
+  {
+    id: 'monumental',
+    status: 'published',
+    name: 'Monumental 3D',
+    category: 'Web en 3D',
+    kind: 'Proyecto conceptual propio',
+    description: 'El estadio de La Rinconada en 3D, montado para un concierto. Tocas una butaca y ves la tarima desde ahí.',
+    problem: 'Saber cómo se ve el show desde cada zona antes de comprar la entrada.',
+    // Agrega `url` y `action` cuando esté en línea. Sin `service`: se cotiza por WhatsApp.
+    image: '/media/projects/monumental.webp',
+    imageAlt: 'Maqueta 3D de un concierto en el Estadio Monumental de Caracas: la tarima iluminada vista desde el público',
+    video: '/media/projects/monumental',
+    imageNote: 'Maqueta no oficial, grabada de la web en 3D',
   },
   {
     id: 'nfc',
