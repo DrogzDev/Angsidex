@@ -58,7 +58,8 @@ export const projects: readonly Project[] = [
     kind: 'Proyecto conceptual propio',
     description: 'Una subida en teleférico entre las nubes del Ávila hasta el Hotel Humboldt, que avanza al desplazarte.',
     problem: 'Que un hotel se recorra desde el teléfono antes de reservar.',
-    // Agrega `url` y `action` cuando esté en línea.
+    url: 'https://humboldt.angsidex.com/',
+    action: 'Visitar sitio',
     image: '/media/projects/humboldt.webp',
     imageAlt: 'El Hotel Humboldt al atardecer: la torre redonda, las bóvedas verdes y el Ávila entre nubes',
     video: '/media/projects/humboldt',
@@ -73,7 +74,9 @@ export const projects: readonly Project[] = [
     kind: 'Proyecto conceptual propio',
     description: 'El estadio de La Rinconada en 3D, montado para un concierto. Tocas una butaca y ves la tarima desde ahí.',
     problem: 'Saber cómo se ve el show desde cada zona antes de comprar la entrada.',
-    // Agrega `url` y `action` cuando esté en línea. Sin `service`: se cotiza por WhatsApp.
+    // Sin `service`: se cotiza por WhatsApp.
+    url: 'https://monumental.angsidex.com/',
+    action: 'Visitar sitio',
     image: '/media/projects/monumental.webp',
     imageAlt: 'Maqueta 3D de un concierto en el Estadio Monumental de Caracas: la tarima iluminada vista desde el público',
     video: '/media/projects/monumental',
